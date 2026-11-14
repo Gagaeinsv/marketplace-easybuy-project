@@ -8,6 +8,7 @@ interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   showPassword?: boolean;
   togglePasswordVisibility?: () => void;
   icon?: React.ReactNode;
+  supportingText?: React.ReactNode;
 }
 
 export default function TextInput({
@@ -16,16 +17,18 @@ export default function TextInput({
   showPassword,
   togglePasswordVisibility,
   icon,
+  supportingText,
   ...props
 }: TextInputProps) {
   const [field, meta] = useField(props.name);
   const hasError = meta.touched && meta.error;
   const isDisabled = props.disabled;
+  const hasValue = Boolean(field.value && String(field.value).length > 0);
 
   return (
-    <div className="w-full">
+    <div className="w-full flex flex-col gap-[8px]">
       {label && (
-        <label htmlFor={props.name} className="block mb-1 text-xs font-semibold text-gray-700">
+        <label htmlFor={props.name} className="block font-dm font-normal text-[16px] leading-[24px] text-black">
           {label}
         </label>
       )}
@@ -36,12 +39,11 @@ export default function TextInput({
           {...props}
           type={showPasswordToggle && showPassword ? 'text' : props.type}
           className={`
-            w-full rounded-xl px-3.5 py-2 text-sm
-            border transition placeholder:text-gray-400 outline-none
-            ${hasError ? 'border-red-500 bg-red-50 text-red-800' : 'border-[#e2e2e2] bg-white text-gray-900'}
-            ${!hasError && 'focus:border-[#104c9a] focus:ring-[rgba(16,76,154,0.15)] focus:ring-3'}
+            w-full h-[48px] rounded-[8px] px-[12px] py-[12px] font-dm text-[16px] leading-[24px]
+            border transition placeholder:text-[#787e86] outline-none
+            ${hasError ? 'border-red-500 bg-red-50 text-red-800' : hasValue ? 'border-[#4b43ad] border-[1.5px] bg-white text-[#104c9a]' : 'border-[#e2e2e2] bg-white text-[#104c9a]'}
+            ${!hasError && 'focus:border-[#4b43ad] focus:border-[1.5px] focus:shadow-[0px_0px_0px_4px_rgba(78,70,180,0.2)]'}
             ${isDisabled && 'bg-gray-100 cursor-not-allowed text-gray-400'}
-            hover:border-gray-400
             ${showPasswordToggle ? 'pr-10' : ''}
           `}
         />
@@ -50,15 +52,21 @@ export default function TextInput({
           <button
             type="button"
             onClick={togglePasswordVisibility}
-            className="absolute top-1/2 right-3 -translate-y-1/2 w-5 h-5 text-gray-400 hover:text-gray-700 flex items-center justify-center cursor-pointer"
+            className="absolute top-1/2 right-[12px] -translate-y-1/2 w-[24px] h-[24px] text-[#787e86] hover:text-[#104c9a] flex items-center justify-center cursor-pointer"
           >
             {icon}
           </button>
         )}
       </div>
 
+      {supportingText && !hasError && (
+        <div className="px-[12px] font-dm font-normal text-[12px] leading-[16px] text-[#999ca0]">
+          {supportingText}
+        </div>
+      )}
+
       {hasError && (
-        <p className="mt-0.5 text-[11px] text-red-600 font-medium leading-tight">{meta.error}</p>
+        <p className="px-[12px] text-[12px] text-red-600 font-dm leading-[16px]">{meta.error}</p>
       )}
     </div>
   );

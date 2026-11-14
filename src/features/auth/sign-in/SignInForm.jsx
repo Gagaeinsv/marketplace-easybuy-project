@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { login } from '@/store/auth/operations';
 import TextInput from '@/components/input/TextInput';
+import SignInSocials from '@/features/auth/sign-in/SignInSocials';
 import { useLanguage } from '@/context/LanguageContext';
 
 const SignInForm = ({ onToggleMode = undefined }) => {
@@ -62,84 +63,99 @@ const SignInForm = ({ onToggleMode = undefined }) => {
   };
 
   return (
-    <div className="w-full max-w-[420px] mx-auto p-1 font-dm">
-      <h1 className="flex justify-center font-bold text-2xl lg:text-3xl text-[#104c9a] mb-6">
-        {t('logInTitle') || 'Вхід'}
+    <div className="w-full max-w-[540px] mx-auto font-dm py-2">
+      <h1 className="flex justify-center font-medium text-[40px] lg:text-[48px] leading-[56px] text-[#104c9a] mb-[28px]">
+        {t('logInTitle') || 'Log in'}
       </h1>
       <Formik
         validationSchema={loginSchema}
         initialValues={{ email: '', password: '', rememberMe: false }}
         onSubmit={handleSubmit}
       >
-        <Form className="flex flex-col text-black gap-3">
-          <TextInput 
-            name="email" 
-            label={t('emailLabel') || 'Електронна пошта'} 
-            placeholder={t('emailPlaceholder') || 'example@email.com'} 
-          />
-
-          <TextInput
-            name="password"
-            label={t('passwordLabel') || 'Пароль'}
-            placeholder={t('passwordPlaceholder') || '••••••••'}
-            type="password"
-            showPasswordToggle
-            showPassword={showPassword}
-            togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
-            icon={showPassword ? <HideIcon /> : <ShowIcon />}
-          />
-
-          <div className="flex items-center justify-between my-1">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <Field 
-                type="checkbox" 
-                name="rememberMe" 
-                id="rememberMe" 
-                className="w-4 h-4 rounded border-gray-300 accent-[#104c9a]" 
+        {({ values }) => {
+          const isFilled = Boolean(values.email && values.password);
+          return (
+            <Form className="flex flex-col text-black gap-[16px]">
+              <TextInput
+                name="email"
+                label={t('emailLabel') || 'Email'}
+                placeholder={t('emailPlaceholder') || 'Enter Email'}
               />
-              <span className="text-xs text-gray-600 font-medium">
-                {t('rememberMe') || 'Запам’ятати мене'}
-              </span>
-            </label>
 
-            <Link 
-              href="/reset-password" 
-              className="text-xs text-[#104c9a] font-semibold hover:underline"
-            >
-              {t('forgotPassword') || 'Забули пароль?'}
-            </Link>
-          </div>
+              <TextInput
+                name="password"
+                label={t('passwordLabel') || 'Password'}
+                placeholder={t('passwordPlaceholder') || 'Enter Password'}
+                type="password"
+                showPasswordToggle
+                showPassword={showPassword}
+                togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
+                icon={showPassword ? <HideIcon /> : <ShowIcon />}
+              />
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className={`
-              w-full py-3 font-bold rounded-xl text-white transition-all duration-300 shadow-md mt-2
-              ${errorState ? 'bg-red-600' : 'bg-[#104c9a] hover:bg-[#071739]'}
-              ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}
-              border-none
-            `}
-          >
-            {isLoading ? (t('loadingText') || 'Завантаження...') : (t('logInAction') || 'Увійти')}
-          </button>
+              <div className="flex items-center justify-between mt-1">
+                <label className="flex items-center gap-[8px] cursor-pointer">
+                  <Field
+                    type="checkbox"
+                    name="rememberMe"
+                    id="rememberMe"
+                    className="w-[16px] h-[16px] rounded-[4px] border-[1.5px] border-[#787e86] accent-[#4e46b4] cursor-pointer"
+                  />
+                  <span className="text-[14px] leading-[24px] text-[#787e86] font-normal">
+                    {t('rememberMe') || 'Remember me'}
+                  </span>
+                </label>
+              </div>
 
-          <div className="text-center text-xs text-gray-500 mt-3">
-            <span>{t('dontHaveAccount') || 'Немає акаунту?'} </span>
-            {onToggleMode ? (
-              <button 
-                type="button" 
-                onClick={onToggleMode}
-                className="text-[#104c9a] font-bold hover:underline bg-transparent border-none cursor-pointer"
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={`
+                  w-full h-[48px] px-[16px] py-[12px] font-bold rounded-[8px] text-[16px] leading-[24px] text-white transition-all duration-300 mt-1
+                  ${
+                    errorState
+                      ? 'bg-red-600'
+                      : isFilled
+                        ? 'bg-gradient-to-t from-[#071739] via-[#3e5b7e] to-[#4b99ff] hover:brightness-110'
+                        : 'bg-[#787e86] hover:bg-[#104c9a]'
+                  }
+                  ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}
+                  border-none
+                `}
               >
-                {t('signUpAction') || 'Зареєструватися'}
+                {isLoading ? (t('loadingText') || 'Loading...') : (t('confirmBtn') || 'Next')}
               </button>
-            ) : (
-              <Link href="/register/buyer" className="text-[#104c9a] font-bold hover:underline">
-                {t('signUpAction') || 'Зареєструватися'}
-              </Link>
-            )}
-          </div>
-        </Form>
+
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[16px] mt-1">
+                <Link
+                  href="/reset-password"
+                  className="text-[#787e86] underline hover:text-[#104c9a]"
+                >
+                  {t('forgotPassword') || 'Forgot password?'}
+                </Link>
+
+                <div className="flex items-center gap-[12px]">
+                  <span className="text-[#787e86]">{t('dontHaveAccount') || "Don't have an account?"}</span>
+                  {onToggleMode ? (
+                    <button
+                      type="button"
+                      onClick={onToggleMode}
+                      className="text-[#2080c0] underline hover:text-[#104c9a] bg-transparent border-none cursor-pointer p-0 text-[16px]"
+                    >
+                      {t('signUpAction') || 'Sign up'}
+                    </button>
+                  ) : (
+                    <Link href="/register/buyer" className="text-[#2080c0] underline hover:text-[#104c9a]">
+                      {t('signUpAction') || 'Sign up'}
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <SignInSocials />
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );

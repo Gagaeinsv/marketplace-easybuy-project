@@ -10,6 +10,7 @@ import { register } from '@/store/auth/operations';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import TextInput from '@/components/input/TextInput';
+import SignInSocials from '@/features/auth/sign-in/SignInSocials';
 import { useLanguage } from '@/context/LanguageContext';
 import Link from 'next/link';
 
@@ -45,6 +46,9 @@ const SignUpForm = ({ role = 'CUSTOMER', onToggleMode }) => {
       const result = await dispatch(register({ ...registrationData, role }));
 
       if (register.fulfilled.match(result)) {
+        if (typeof window !== 'undefined' && values.email) {
+          sessionStorage.setItem('registeredEmail', values.email);
+        }
         toast.success('Лист із підтвердженням надіслано на вашу пошту!');
         router.push('/check-email');
       } else {
@@ -70,9 +74,9 @@ const SignUpForm = ({ role = 'CUSTOMER', onToggleMode }) => {
   };
 
   return (
-    <div className="w-full max-w-[400px] mx-auto font-dm">
-      <h1 className="flex justify-center font-bold text-xl lg:text-2xl text-[#104c9a] mb-3">
-        {t('signUpTitle') || 'Реєстрація'}
+    <div className="w-full max-w-[540px] mx-auto font-dm py-2">
+      <h1 className="flex justify-center font-medium text-[40px] lg:text-[48px] leading-[56px] text-[#104c9a] mb-[24px]">
+        {t('signUpTitle') || 'Sign up'}
       </h1>
       <Formik
         validationSchema={registrationSchema}
@@ -87,82 +91,109 @@ const SignUpForm = ({ role = 'CUSTOMER', onToggleMode }) => {
         }}
         onSubmit={handleSubmit}
       >
-        <Form className="flex flex-col text-black gap-2">
-          <TextInput
-            name="email"
-            label={t('emailLabel') || 'Електронна пошта'}
-            placeholder={t('emailPlaceholder') || 'example@email.com'}
-          />
+        {({ values }) => {
+          const isFilled = Boolean(
+            values.email &&
+              values.number &&
+              values.password &&
+              values.confirmPassword &&
+              values.agreement &&
+              values.privacy
+          );
+          return (
+            <Form className="flex flex-col text-black gap-[12px]">
+              <TextInput
+                name="email"
+                label={t('emailLabel') || 'Email'}
+                placeholder={t('emailPlaceholder') || 'Enter Email'}
+              />
 
-          <TextInput
-            name="number"
-            label={t('phoneNumberLabel') || 'Номер телефону'}
-            placeholder={t('phoneNumberPlaceholder') || '+380991234567'}
-          />
+              <TextInput
+                name="number"
+                label={t('phoneNumberLabel') || 'Phone Number'}
+                placeholder={t('phoneNumberPlaceholder') || '+38'}
+              />
 
-          <TextInput
-            name="password"
-            label={t('passwordLabel') || 'Пароль'}
-            placeholder={t('passwordPlaceholder') || '••••••••'}
-            type="password"
-            showPasswordToggle
-            showPassword={showPassword}
-            togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
-            icon={showPassword ? <HideIcon /> : <ShowIcon />}
-          />
+              <TextInput
+                name="password"
+                label={t('passwordLabel') || 'Password'}
+                placeholder={t('passwordPlaceholder') || 'Enter Password'}
+                type="password"
+                showPasswordToggle
+                showPassword={showPassword}
+                togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
+                icon={showPassword ? <HideIcon /> : <ShowIcon />}
+                supportingText="The password must contain at least 8 characters, uppercase and lowercase letters."
+              />
 
-          <TextInput
-            name="confirmPassword"
-            label={t('confirmPasswordLabel') || 'Підтвердження паролю'}
-            placeholder={t('confirmPasswordPlaceholder') || '••••••••'}
-            type="password"
-            showPasswordToggle
-            showPassword={showConfirmPassword}
-            togglePasswordVisibility={() => setShowConfirmPassword((prev) => !prev)}
-            icon={showConfirmPassword ? <HideIcon /> : <ShowIcon />}
-          />
+              <TextInput
+                name="confirmPassword"
+                label={t('confirmPasswordLabel') || 'Repeat Password'}
+                placeholder={t('confirmPasswordPlaceholder') || 'Repeat Password'}
+                type="password"
+                showPasswordToggle
+                showPassword={showConfirmPassword}
+                togglePasswordVisibility={() => setShowConfirmPassword((prev) => !prev)}
+                icon={showConfirmPassword ? <HideIcon /> : <ShowIcon />}
+              />
 
-          <div className="flex flex-col gap-1.5 my-1 text-[11px] text-gray-700">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <Field type="checkbox" name="agreement" className="w-3.5 h-3.5 rounded border-gray-300 accent-[#104c9a]" />
-              <span className="text-gray-700 leading-tight">{t('userAgreementLink') || 'Я приймаю Угоду користувача'}</span>
-            </label>
-            <ErrorMessage name="agreement" component="span" className="text-red-500 text-[10px]" />
+              <div className="flex flex-col gap-[8px] my-1 text-[14px] leading-[24px] text-black">
+                <label className="flex items-center gap-[8px] cursor-pointer">
+                  <Field
+                    type="checkbox"
+                    name="agreement"
+                    className="w-[16px] h-[16px] rounded-[4px] border-[1.5px] border-[#595d62] accent-[#4e46b4] cursor-pointer"
+                  />
+                  <span>{t('userAgreementLink') || 'User Agreement'}</span>
+                </label>
+                <ErrorMessage name="agreement" component="span" className="text-red-500 text-[12px] leading-tight" />
 
-            <label className="flex items-center gap-2 cursor-pointer">
-              <Field type="checkbox" name="privacy" className="w-3.5 h-3.5 rounded border-gray-300 accent-[#104c9a]" />
-              <span className="text-gray-700 leading-tight">{t('privacyPolicyLink') || 'Я погоджуюсь з Політикою конфіденційності'}</span>
-            </label>
-            <ErrorMessage name="privacy" component="span" className="text-red-500 text-[10px]" />
-          </div>
+                <label className="flex items-center gap-[8px] cursor-pointer">
+                  <Field
+                    type="checkbox"
+                    name="privacy"
+                    className="w-[16px] h-[16px] rounded-[4px] border-[1.5px] border-[#595d62] accent-[#4e46b4] cursor-pointer"
+                  />
+                  <span>{t('privacyPolicyLink') || 'Privacy Policy'}</span>
+                </label>
+                <ErrorMessage name="privacy" component="span" className="text-red-500 text-[12px] leading-tight" />
+              </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className={`w-full py-2.5 font-bold rounded-xl text-white text-sm transition-all duration-300 shadow-md mt-1 ${
-              errorState ? 'bg-red-600' : 'bg-[#104c9a] hover:bg-[#071739]'
-            } ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
-          >
-            {isLoading ? (t('loadingText') || 'Завантаження...') : (t('confirmBtn') || 'Зареєструватися')}
-          </button>
-
-          <div className="text-center text-xs text-gray-500 mt-1.5">
-            <span>{t('alreadyHaveAccount') || 'Вже є акаунт?'} </span>
-            {onToggleMode ? (
-              <button 
-                type="button" 
-                onClick={onToggleMode}
-                className="text-[#104c9a] font-bold hover:underline bg-transparent border-none cursor-pointer"
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={`w-full h-[48px] px-[16px] py-[12px] font-bold rounded-[8px] text-white text-[16px] leading-[24px] transition-all duration-300 mt-1 border-none ${
+                  errorState
+                    ? 'bg-red-600'
+                    : isFilled
+                      ? 'bg-gradient-to-t from-[#071739] via-[#3e5b7e] to-[#4b99ff] hover:brightness-110'
+                      : 'bg-[#787e86] hover:bg-[#104c9a]'
+                } ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
               >
-                {t('logInAction') || 'Увійти'}
+                {isLoading ? (t('loadingText') || 'Loading...') : (t('confirmBtn') || 'Next')}
               </button>
-            ) : (
-              <Link href="/login" className="text-[#104c9a] font-bold hover:underline">
-                {t('logInAction') || 'Увійти'}
-              </Link>
-            )}
-          </div>
-        </Form>
+
+              <div className="flex items-center justify-end gap-[12px] text-[16px] mt-1">
+                <span className="text-[#08034b]">{t('alreadyHaveAccount') || 'Already have an account?'}</span>
+                {onToggleMode ? (
+                  <button
+                    type="button"
+                    onClick={onToggleMode}
+                    className="text-[#2080c0] underline hover:text-[#104c9a] bg-transparent border-none cursor-pointer p-0 text-[16px]"
+                  >
+                    {t('logInAction') || 'Log in'}
+                  </button>
+                ) : (
+                  <Link href="/login" className="text-[#2080c0] underline hover:text-[#104c9a]">
+                    {t('logInAction') || 'Log in'}
+                  </Link>
+                )}
+              </div>
+
+              <SignInSocials />
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );

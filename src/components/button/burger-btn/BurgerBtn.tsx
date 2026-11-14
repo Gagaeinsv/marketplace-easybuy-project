@@ -6,7 +6,7 @@ const BurgerButton = ({ onClick }: { onClick: () => void }) => {
       <button 
         type="button" 
         onClick={onClick}
-        className="p-2 -ml-2 cursor-pointer flex items-center justify-center relative z-10"
+        className="w-[44px] h-[44px] -ml-1 cursor-pointer flex items-center justify-center relative z-10"
         aria-label="Open menu"
       >
         <BurgerBtnIcon />

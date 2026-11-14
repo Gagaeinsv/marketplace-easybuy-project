@@ -6,20 +6,25 @@ const SearchBox = () => {
 
   return (
     <div className="flex items-center w-full">
-      <div className="relative flex-grow bg-white rounded-[4px] lg:rounded-r-none focus-within:[&_input::placeholder]:text-brand-700 focus-within:[&_svg_path]:fill-transparent focus-within:[&_svg_path]:stroke-brand-700 md:rounded-l-[8px]">
-        <SearchIcon className="absolute top-[50%] left-[12px] -translate-y-1/2 pointer-events-none [&_path]:fill-transparent [&_path]:stroke-brand-400 [&_path]:transition-colors" />
+      <div className="relative flex-grow bg-[#fff9f6] rounded-[4px] md:rounded-l-[8px] md:rounded-r-none h-[28px] md:h-[48px] flex items-center focus-within:[&_input::placeholder]:text-brand-700 focus-within:[&_svg_path]:stroke-brand-700">
+        <SearchIcon className="absolute top-1/2 left-[12px] md:left-[16px] -translate-y-1/2 pointer-events-none w-[16px] h-[16px] [&_path]:fill-transparent [&_path]:stroke-[#829cbc] [&_path]:transition-colors" />
         <input
-          className="text-[12px] w-full py-[6px] pl-[36px] pr-[12px] text-text placeholder:text-brand-400 placeholder:transition-colors md:text-[16px] md:w-full md:py-[15px] md:pl-[48px] md:pr-[16px] outline-none rounded-[4px] md:rounded-none md:rounded-l-[8px]"
+          className="text-[12px] leading-[1.25] w-full h-full py-[6px] pl-[36px] pr-[12px] bg-transparent text-text placeholder:text-[#829cbc] placeholder:transition-colors md:text-[16px] md:py-[12px] md:pl-[48px] md:pr-[16px] outline-none rounded-[4px] md:rounded-none md:rounded-l-[8px]"
           type="text"
-          placeholder={locale === 'ua' ? 'Пошук товарів, брендів...' : 'Search for anything'}
+          placeholder={
+            locale === 'ua'
+              ? 'Пошук'
+              : 'Search'
+          }
         />
       </div>
       <button
+        type="button"
         className="bg-gradient-accent hover:brightness-110
         rounded-l-none
-        hidden md:block font-semibold text-[16px] rounded-r-[8px]
-        px-[13px] py-[15px] w-[104px] text-white cursor-pointer
-        transition-all duration-300
+        hidden md:flex items-center justify-center font-medium text-[16px] text-[#fff5ee] rounded-r-[8px]
+        px-[16px] py-[7px] h-[48px] w-[104px] cursor-pointer
+        transition-all duration-300 shrink-0
       "
       >
         {t('searchButton')}

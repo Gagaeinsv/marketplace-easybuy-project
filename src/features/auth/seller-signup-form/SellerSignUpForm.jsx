@@ -49,6 +49,9 @@ export default function SellerSignUpForm() {
       }));
 
       if (register.fulfilled.match(result)) {
+        if (typeof window !== 'undefined' && values.email) {
+          sessionStorage.setItem('registeredEmail', values.email);
+        }
         toast.success('Реєстрацію продавця успішно відправлено! Перевірте пошту.');
         router.push('/check-email');
       } else {
@@ -68,10 +71,21 @@ export default function SellerSignUpForm() {
   };
 
   return (
-    <div className="w-full max-w-[420px] mx-auto p-1">
-      {/* Title matching Figma frame 4125:33092 */}
-      <h1 className="text-2xl md:text-3xl font-bold font-dm text-center text-[#104c9a] mb-6">
-        Реєстрація продавця
+    <div className="relative w-full max-w-[826px] mx-auto bg-white rounded-[24px] shadow-[0px_4px_16px_0px_rgba(132,132,132,0.25)] px-5 sm:px-12 lg:px-[144px] pt-[32px] pb-[48px] font-dm">
+      <Link
+        href="/"
+        aria-label="Close"
+        className="absolute top-[28px] right-[28px] w-[32px] h-[32px] flex items-center justify-center rounded-full text-[#104c9a] hover:bg-gray-100 transition-colors"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </Link>
+
+      {/* Title matching Figma frame 1781:15125 */}
+      <h1 className="text-[32px] md:text-[48px] leading-[56px] tracking-[-1px] font-normal font-dm text-center text-[#104c9a] mb-[24px]">
+        Seller Registration
       </h1>
 
       <Formik
@@ -87,96 +101,120 @@ export default function SellerSignUpForm() {
         }}
         onSubmit={handleSubmit}
       >
-        <Form className="flex flex-col text-black gap-4">
-          {/* Field 1: Store Name */}
-          <div className="flex flex-col gap-1">
-            <TextInput
-              name="storeName"
-              label="Назва магазину"
-              placeholder="Введіть назву"
-            />
-            {/* Figma Help Guidelines Bullets */}
-            <ul className="text-[10px] text-gray-500 space-y-0.5 mt-1 list-disc list-inside leading-tight bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-              <li>Ви можете вказати юридичну назву магазину. Наприклад, "ФОП Іванов", "ТОВ Айсберг".</li>
-              <li>Ви не можете додавати посилання на сторонні сайти в назву.</li>
-              <li>Не можна вказувати нікнейм з Instagram.</li>
-              <li>Не можна вказувати номер телефону.</li>
-              <li>Не можна вказувати назву торгової марки, якщо ви не володієте правами на неї.</li>
-            </ul>
-          </div>
+        {({ values }) => {
+          const isFilled = Boolean(
+            values.storeName &&
+              values.email &&
+              values.number &&
+              values.password &&
+              values.confirmPassword &&
+              values.agreement &&
+              values.privacy
+          );
+          return (
+            <Form className="flex flex-col text-black gap-[12px] w-full max-w-[538px] mx-auto">
+              {/* Field 1: Store Name */}
+              <TextInput
+                name="storeName"
+                label="Store Name"
+                placeholder="Enter"
+                supportingText={
+                  <ul className="list-disc ms-[18px] space-y-0.5 text-[#999ca0] text-[12px] leading-[16px]">
+                    <li>You can specify the legal name of the store. For example, &quot;FOP Ivanov&quot;, &quot;TOV Iceberg&quot;;</li>
+                    <li>You cannot include links to third-party sites in the title;</li>
+                    <li>You can&apos;t specify a nickname on Instagram;</li>
+                    <li>You cannot specify a phone number;</li>
+                    <li>You cannot indicate the name of a trademark if you do not own the rights to it.</li>
+                  </ul>
+                }
+              />
 
-          {/* Field 2: Email */}
-          <TextInput
-            name="email"
-            label="Електронна пошта"
-            placeholder="Введіть email"
-          />
+              {/* Field 2: Email */}
+              <TextInput
+                name="email"
+                label="Email"
+                placeholder="Enter Email"
+              />
 
-          {/* Field 3: Phone Number */}
-          <TextInput
-            name="number"
-            label="Номер телефону"
-            placeholder="+380 50 522 22 22"
-          />
+              {/* Field 3: Phone Number */}
+              <TextInput
+                name="number"
+                label="Phone Number"
+                placeholder="Enter Phone Number"
+              />
 
-          {/* Field 4: Password */}
-          <TextInput
-            name="password"
-            label="Пароль"
-            placeholder="Введіть пароль"
-            type="password"
-            showPasswordToggle
-            showPassword={showPassword}
-            togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
-            icon={showPassword ? <HideIcon /> : <ShowIcon />}
-          />
+              {/* Field 4: Password */}
+              <TextInput
+                name="password"
+                label="Password"
+                placeholder="Enter Password"
+                type="password"
+                showPasswordToggle
+                showPassword={showPassword}
+                togglePasswordVisibility={() => setShowPassword((prev) => !prev)}
+                icon={showPassword ? <HideIcon /> : <ShowIcon />}
+              />
 
-          {/* Field 5: Repeat Password */}
-          <TextInput
-            name="confirmPassword"
-            label="Повторіть пароль"
-            placeholder="Повторіть пароль"
-            type="password"
-            showPasswordToggle
-            showPassword={showConfirmPassword}
-            togglePasswordVisibility={() => setShowConfirmPassword((prev) => !prev)}
-            icon={showConfirmPassword ? <HideIcon /> : <ShowIcon />}
-          />
+              {/* Field 5: Repeat Password */}
+              <TextInput
+                name="confirmPassword"
+                label="Repeat Password"
+                placeholder="Repeat Password"
+                type="password"
+                showPasswordToggle
+                showPassword={showConfirmPassword}
+                togglePasswordVisibility={() => setShowConfirmPassword((prev) => !prev)}
+                icon={showConfirmPassword ? <HideIcon /> : <ShowIcon />}
+              />
 
-          {/* Checkboxes matching Figma frame 4125:33092 */}
-          <div className="flex flex-col gap-2 my-1 text-xs text-gray-700">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <Field type="checkbox" name="agreement" className="w-4 h-4 rounded border-gray-300 accent-[#104c9a]" />
-              <span>Угода користувача</span>
-            </label>
-            <ErrorMessage name="agreement" component="span" className="text-red-500 text-[11px]" />
+              {/* Checkboxes matching Figma frame 1781:15125 */}
+              <div className="flex flex-col gap-[12px] my-2 text-[14px] leading-[24px] text-black">
+                <label className="flex items-center gap-[8px] cursor-pointer">
+                  <Field
+                    type="checkbox"
+                    name="agreement"
+                    className="w-[16px] h-[16px] rounded-[4px] border-[1.5px] border-[#595d62] accent-[#4e46b4] cursor-pointer"
+                  />
+                  <span>User Agreement</span>
+                </label>
+                <ErrorMessage name="agreement" component="span" className="text-red-500 text-[12px] leading-tight" />
 
-            <label className="flex items-center gap-2 cursor-pointer">
-              <Field type="checkbox" name="privacy" className="w-4 h-4 rounded border-gray-300 accent-[#104c9a]" />
-              <span>Політика конфіденційності</span>
-            </label>
-            <ErrorMessage name="privacy" component="span" className="text-red-500 text-[11px]" />
-          </div>
+                <label className="flex items-center gap-[8px] cursor-pointer">
+                  <Field
+                    type="checkbox"
+                    name="privacy"
+                    className="w-[16px] h-[16px] rounded-[4px] border-[1.5px] border-[#595d62] accent-[#4e46b4] cursor-pointer"
+                  />
+                  <span>Privacy Policy</span>
+                </label>
+                <ErrorMessage name="privacy" component="span" className="text-red-500 text-[12px] leading-tight" />
+              </div>
 
-          {/* Action Button matching Figma [ Next ] */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className={`w-full py-3 font-bold rounded-lg text-white transition-all duration-300 shadow-md ${
-              errorState ? 'bg-red-600' : 'bg-[#104c9a] hover:bg-[#071739]'
-            } ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
-          >
-            {isLoading ? 'Завантаження...' : 'Далі'}
-          </button>
+              {/* Action Button matching Figma [ Next ] */}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={`w-full h-[52px] px-[24px] py-[14px] font-medium text-[16px] rounded-[8px] text-white transition-all duration-300 border-none mt-1 ${
+                  errorState
+                    ? 'bg-red-600'
+                    : isFilled
+                      ? 'bg-gradient-to-t from-[#071739] via-[#3e5b7e] to-[#4b99ff] hover:brightness-110'
+                      : 'bg-[#787e86] hover:bg-[#104c9a]'
+                } ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
+              >
+                {isLoading ? 'Loading...' : 'Next'}
+              </button>
 
-          {/* Bottom Link matching Figma "Already have an account? Log in" */}
-          <div className="text-center text-xs text-gray-500 mt-2">
-            <span>Вже є акаунт? </span>
-            <Link href="/login" className="text-[#104c9a] font-bold hover:underline">
-              Увійти
-            </Link>
-          </div>
-        </Form>
+              {/* Bottom Link matching Figma "Already have an account? Log in" */}
+              <div className="flex items-center justify-end gap-[12px] text-[16px] mt-2">
+                <span className="text-[#08034b]">Already have an account?</span>
+                <Link href="/login" className="text-[#2080c0] underline hover:text-[#104c9a]">
+                  Log in
+                </Link>
+              </div>
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );

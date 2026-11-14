@@ -32,39 +32,56 @@ export default function ForgotPasswordForm({ onBack }) {
   };
 
   return (
-    <div>
-      <h1 className="flex justify-center font-dm font-medium text-[32px] lg:text-[40px] mb-2 text-center">
-        {t('resetPasswordTitle')}
+    <div className="w-full max-w-[540px] mx-auto font-dm py-2 min-h-[420px] lg:min-h-[560px]">
+      <h1 className="flex justify-center font-dm font-medium text-[36px] lg:text-[48px] leading-[56px] text-[#104c9a] mb-6 text-center">
+        {t('resetPasswordTitle') || 'Password recovery'}
       </h1>
-      <p className="text-sm text-center mb-6 text-gray-500">
-        {t('resetPasswordSub')}
+      <p className="text-[18px] leading-[28px] text-[#595d62] mb-6">
+        {t('resetPasswordSub') || "Enter your email address and we'll send you instructions to reset your password."}
       </p>
       <Formik
         validationSchema={forgotPasswordSchema}
         initialValues={{ email: '' }}
         onSubmit={handleSubmit}
       >
-        <Form className="flex flex-col text-black">
-          <TextInput name="email" label={t('emailLabel')} placeholder={t('emailPlaceholder')} />
+        {({ values }) => {
+          const isFilled = Boolean(values.email);
+          return (
+            <Form className="flex flex-col text-black gap-5">
+              <TextInput
+                name="email"
+                label={t('emailLabel') || 'Email'}
+                placeholder={t('emailPlaceholder') || 'Enter Email'}
+              />
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full font-bold rounded-lg px-4 py-3 text-white bg-brand-700 hover:bg-brand-400 transition-colors border-none mb-3 cursor-pointer h-12 flex items-center justify-center"
-          >
-            {isLoading ? t('sendingText') : t('sendResetLinkBtn')}
-          </button>
-          
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="text-center text-sm font-semibold text-blue-500 hover:underline cursor-pointer bg-transparent border-none mt-2"
-            >
-              {t('backToLoginBtn')}
-            </button>
-          )}
-        </Form>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={`w-full h-[48px] font-bold rounded-[8px] px-[16px] py-[12px] text-[16px] leading-[24px] text-white transition-all border-none cursor-pointer flex items-center justify-center ${
+                  isFilled
+                    ? 'bg-gradient-to-t from-[#071739] via-[#3e5b7e] to-[#4b99ff] hover:brightness-110'
+                    : 'bg-[#787e86] hover:bg-[#104c9a]'
+                }`}
+              >
+                {isLoading ? (t('sendingText') || 'Sending...') : (t('confirmBtn') || 'Next')}
+              </button>
+
+              <p className="text-[16px] leading-[24px] text-[#595d62] mt-2">
+                We will send instructions for resetting your password to your email.
+              </p>
+
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="text-left text-[16px] text-[#2080c0] underline hover:text-[#104c9a] cursor-pointer bg-transparent border-none mt-1 p-0"
+                >
+                  {t('backToLoginBtn') || 'Back to Log in'}
+                </button>
+              )}
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );
