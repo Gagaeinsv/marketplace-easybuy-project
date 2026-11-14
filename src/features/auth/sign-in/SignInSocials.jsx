@@ -4,8 +4,12 @@ import GoogleAuthIcon from '@/components/icons/GoogleAuthIcon';
 import FacebookAuthIcon from '@/components/icons/FacebookAuthIcon';
 import AppleAuthIcon from '@/components/icons/AppleAuthIcon';
 import ArrRAuth from '@/components/icons/ArrRAuth';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function SignInSocials() {
+  const { locale } = useLanguage();
+  const isUa = locale === 'ua';
+
   const providers = [
     { name: 'Google', icon: GoogleAuthIcon },
     { name: 'Facebook', icon: FacebookAuthIcon },
@@ -17,7 +21,7 @@ export default function SignInSocials() {
       <div className="relative flex items-center justify-center h-[24px] mb-[24px]">
         <div className="w-full border-t border-[#e2e2e2]"></div>
         <span className="absolute bg-white px-[12px] font-sans font-normal text-[16px] text-[#787e86]">
-          Or
+          {isUa ? 'Або' : 'Or'}
         </span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-[13px] w-full">

@@ -23,11 +23,6 @@ const DropdownBtn = () => {
     return label;
   };
 
-  const toggleDropdown = (e) => {
-    e.preventDefault();
-    setIsOpen((prev) => !prev);
-  };
-
   const handleCatalogueClick = (e) => {
     e.preventDefault();
     router.push('/catalogue');
@@ -66,7 +61,7 @@ const DropdownBtn = () => {
               {catalogData.map((cat) => (
                 <Link
                   key={cat.id}
-                  href="/catalogue"
+                  href={`/category/${cat.id}`}
                   onClick={closeMenu}
                   className={`flex items-center justify-between px-6 py-2.5 cursor-pointer transition-colors ${activeL1?.id === cat.id ? 'text-brand-700 bg-brand-50/40 font-medium' : 'text-gray-600 hover:text-brand-700 hover:bg-brand-50/20'}`}
                   onMouseEnter={() => {
@@ -93,7 +88,7 @@ const DropdownBtn = () => {
                 activeL1.children.map((child) => (
                   <Link 
                     key={child.id}
-                    href="/catalogue"
+                    href={`/category/${child.id}`}
                     onClick={closeMenu}
                     className={`flex items-center justify-between px-6 py-3 cursor-pointer transition-colors ${activeL2?.id === child.id ? 'text-brand-700 font-semibold' : 'text-gray-700 hover:text-brand-700'}`}
                     onMouseEnter={() => setActiveL2(child)}
@@ -117,7 +112,7 @@ const DropdownBtn = () => {
                 activeL2.children.map((subchild) => (
                   <Link 
                     key={subchild.id}
-                    href="/catalogue"
+                    href={`/category/${subchild.id}`}
                     onClick={closeMenu}
                     className="flex items-center px-6 py-2.5 cursor-pointer transition-colors text-gray-600 hover:text-brand-700 text-[14px]"
                   >

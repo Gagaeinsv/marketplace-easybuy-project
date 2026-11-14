@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef, Suspense } from 'react';
+import { useEffect, useState, useRef, useMemo, Suspense } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchProducts } from '@/store/products/operations';
 import {
@@ -8,9 +8,7 @@ import {
   toggleBrand,
   toggleSize,
   toggleColor,
-  toggleMaterial,
   toggleOnlyDiscount,
-  setRating,
   setSort,
   resetFilters,
 } from '@/store/filters/slice';
@@ -19,20 +17,52 @@ import FilterPillsBar from '@/components/filters/FilterPillsBar';
 import { useLanguage } from '@/context/LanguageContext';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { catalogData } from '@/data/catalogData';
+import { catalogTranslations } from '@/data/catalogTranslations';
 
-export default function CataloguePageWrapper() {
+interface CatalogNode {
+  id: string;
+  label: string;
+  children?: CatalogNode[];
+}
+
+function findCategoryTrail(nodes: CatalogNode[], targetId: string): CatalogNode[] {
+  for (const node of nodes) {
+    if (node.id === targetId) {
+      return [node];
+    }
+    if (node.children && node.children.length > 0) {
+      const subTrail = findCategoryTrail(node.children, targetId);
+      if (subTrail.length > 0) {
+        return [node, ...subTrail];
+      }
+    }
+  }
+  return [];
+}
+
+export default function CataloguePageWrapper({
+  initialCategoryId,
+}: {
+  initialCategoryId?: string;
+} = {}) {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-[#104c9a] font-bold">Завантаження каталогу...</div>}>
-      <CataloguePage />
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-[#104c9a] font-bold">Завантаження каталогу...</div>
+      }
+    >
+      <CataloguePage initialCategoryId={initialCategoryId} />
     </Suspense>
   );
 }
 
-function CataloguePage() {
+function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
   const dispatch = useAppDispatch();
   const { items: products, isLoading, error } = useAppSelector((state) => state.products);
   const filters = useAppSelector((state) => state.filters);
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isUa = locale === 'ua';
 
   const [currentPage, setCurrentPage] = useState(1);
   const [isSubscribed, setIsSubscribed] = useState(false);
@@ -41,6 +71,20 @@ function CataloguePage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isInitialized = useRef(false);
+
+  const activeCategoryId = initialCategoryId || searchParams?.get('category') || '';
+
+  const categoryTrail = useMemo(() => {
+    if (!activeCategoryId) return [];
+    return findCategoryTrail(catalogData as CatalogNode[], activeCategoryId);
+  }, [activeCategoryId]);
+
+  const getCategoryLabel = (label: string) => {
+    if (isUa) {
+      return (catalogTranslations as Record<string, string>)[label] || label;
+    }
+    return label;
+  };
 
   // Load initial filters from URL on mount
   useEffect(() => {
@@ -54,6 +98,8 @@ function CataloguePage() {
 
   useEffect(() => {
     const queryParams: Record<string, string> = {};
+    const urlCategory = searchParams?.get('category');
+    if (urlCategory) queryParams.category = urlCategory;
     if (filters.brands.length) queryParams.brands = filters.brands.join(',');
     if (filters.sizes.length) queryParams.sizes = filters.sizes.join(',');
     if (filters.colors.length) queryParams.colors = filters.colors.join(',');
@@ -65,9 +111,10 @@ function CataloguePage() {
 
     if (isInitialized.current) {
       const params = new URLSearchParams(queryParams);
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      const queryStr = params.toString();
+      router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
     }
-  }, [dispatch, filters, pathname, router]);
+  }, [dispatch, filters, pathname, router, searchParams]);
 
   // Client-side filtering logic
   let filteredProducts = products.filter((product) => {
@@ -101,6 +148,9 @@ function CataloguePage() {
     filters.price.min > 0 ||
     filters.price.max < 10000;
 
+  const activeLeafCategory =
+    categoryTrail.length > 0 ? categoryTrail[categoryTrail.length - 1] : null;
+
   return (
     <div className="bg-[#F8F9FA] min-h-screen pb-16">
       {/* Top Filter Bar Strip */}
@@ -108,46 +158,110 @@ function CataloguePage() {
         <div className="container mx-auto px-4 max-w-[1440px] flex flex-col gap-3">
           {/* Row 1: Breadcrumbs, Sort, and Subscribe */}
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            {/* Breadcrumbs - Default "Головна / Каталог" */}
-            <nav className="flex items-center gap-2 text-xs text-gray-600 font-normal">
+            {/* Breadcrumbs */}
+            <nav className="flex flex-wrap items-center gap-2 text-xs text-gray-600 font-normal">
               <Link href="/" className="hover:text-[#104c9a]">
-                {t('home') || 'Головна'}
+                {t('home') || (isUa ? 'Головна' : 'Home')}
               </Link>
               <span>/</span>
-              <span className="font-semibold text-gray-800">{t('catalogue') || 'Каталог'}</span>
+              {categoryTrail.length === 0 ? (
+                <span className="font-semibold text-gray-800">
+                  {t('catalogue') || (isUa ? 'Каталог' : 'Catalogue')}
+                </span>
+              ) : (
+                <>
+                  <Link href="/catalogue" className="hover:text-[#104c9a]">
+                    {t('catalogue') || (isUa ? 'Каталог' : 'Catalogue')}
+                  </Link>
+                  {categoryTrail.map((cat, idx) => {
+                    const isLast = idx === categoryTrail.length - 1;
+                    return (
+                      <span key={cat.id} className="inline-flex items-center gap-2">
+                        <span>/</span>
+                        {isLast ? (
+                          <span className="font-semibold text-gray-800">
+                            {getCategoryLabel(cat.label)}
+                          </span>
+                        ) : (
+                          <Link href={`/category/${cat.id}`} className="hover:text-[#104c9a]">
+                            {getCategoryLabel(cat.label)}
+                          </Link>
+                        )}
+                      </span>
+                    );
+                  })}
+                </>
+              )}
             </nav>
 
             {/* Right Controls: Sort & Subscribe */}
             <div className="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end">
-              {/* Sort Select */}
+              {/* Sort Control */}
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-600 font-semibold">{t('sort') || 'Сортувати'}:</span>
+                <span className="text-xs text-gray-600 flex items-center gap-1 font-medium">
+                  <svg
+                    className="w-4 h-4 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
+                    />
+                  </svg>
+                  {t('sortBy') || (isUa ? 'Сортувати за:' : 'Sort by:')}
+                </span>
                 <select
                   value={filters.sort}
-                  onChange={(e) => dispatch(setSort(e.target.value))}
-                  className="bg-white border border-gray-300 rounded-md px-3 py-1 text-xs text-gray-700 outline-none focus:border-[#104c9a] cursor-pointer shadow-sm"
+                  onChange={(e) => dispatch(setSort(e.target.value as any))}
+                  className="bg-transparent border-none text-xs font-bold text-gray-800 cursor-pointer focus:outline-none hover:text-[#104c9a]"
                 >
-                  <option value="price_asc">{t('fromCheapToExpensive') || 'Від дешевих до дорогих'}</option>
-                  <option value="price_desc">{t('fromExpensiveToCheap') || 'Від дорогих до дешевих'}</option>
-                  <option value="popular">{t('byPopularity') || 'За популярністю'}</option>
-                  <option value="newest">{t('byNovelty') || 'За новинками'}</option>
+                  <option value="popular">
+                    {t('sortPopular') || (isUa ? 'За популярністю' : 'Popular')}
+                  </option>
+                  <option value="newest">
+                    {t('sortNewest') || (isUa ? 'Новинки' : 'Newest')}
+                  </option>
+                  <option value="price_asc">
+                    {t('sortPriceAsc') || (isUa ? 'Від дешевих' : 'Price: Low to High')}
+                  </option>
+                  <option value="price_desc">
+                    {t('sortPriceDesc') || (isUa ? 'Від дорогих' : 'Price: High to Low')}
+                  </option>
                 </select>
               </div>
 
-              {/* Subscribe your searches */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-600 font-medium hidden sm:inline">{t('subscribeSearches') || 'Підписатися на оновлення'}</span>
-                <button
-                  onClick={() => setIsSubscribed(!isSubscribed)}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all border flex items-center gap-1.5 ${
-                    isSubscribed
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#104c9a]'
-                  }`}
+              {/* Subscribe Button */}
+              <button
+                onClick={() => setIsSubscribed(!isSubscribed)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                  isSubscribed
+                    ? 'bg-[#104c9a] text-white border-[#104c9a]'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#104c9a] hover:text-[#104c9a]'
+                }`}
+              >
+                <svg
+                  className={`w-4 h-4 ${isSubscribed ? 'fill-white' : 'fill-none'}`}
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  <span>{isSubscribed ? '✓ Ви підписані' : `🔔 ${t('subscribe') || 'Підписатися'}`}</span>
-                </button>
-              </div>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+                <span>
+                  {isSubscribed
+                    ? t('subscribedToSearch') || (isUa ? 'Ви підписані' : 'Subscribed')
+                    : t('subscribeToSearch') ||
+                      (isUa ? 'Підписатися на пошук' : 'Subscribe to search')}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -156,19 +270,50 @@ function CataloguePage() {
         </div>
       </div>
 
-      {/* Main Content Area */}
+      {/* Main Content Container */}
       <div className="container mx-auto px-4 max-w-[1440px]">
-        {/* Active Filter Tags Chips */}
+        {/* Category Header if a specific category/subcategory was selected */}
+        {activeLeafCategory && (
+          <div className="flex items-center justify-between mb-6 bg-white px-5 py-4 rounded-xl border border-gray-200 shadow-xs">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#104c9a]">
+                {getCategoryLabel(activeLeafCategory.label)}
+              </h1>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {categoryTrail.map((c) => getCategoryLabel(c.label)).join(' • ')}
+              </p>
+            </div>
+            <Link
+              href="/catalogue"
+              className="text-xs font-semibold text-[#2080c0] hover:text-[#104c9a] underline"
+            >
+              {isUa ? 'Усі категорії' : 'All categories'}
+            </Link>
+          </div>
+        )}
+
+        {/* Active Filter Chips */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-2 mb-6 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-            <span className="text-xs font-bold text-gray-500 mr-1">{t('activeFilters') || 'Активні фільтри'}:</span>
+          <div className="flex flex-wrap items-center gap-2 mb-6 bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
+            <span className="text-xs font-bold text-gray-500 mr-2">
+              {t('selectedFilters') || (isUa ? 'Обрані фільтри:' : 'Selected filters:')}
+            </span>
+            {(filters.price.min > 0 || filters.price.max < 10000) && (
+              <span
+                onClick={() => dispatch(setPriceRange({ min: 0, max: 10000 }))}
+                className="bg-blue-50 text-[#104c9a] border border-blue-200 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-blue-100"
+              >
+                {t('price') || (isUa ? 'Ціна' : 'Price')}: {filters.price.min} -{' '}
+                {filters.price.max} ₴ <span className="font-bold">✕</span>
+              </span>
+            )}
             {filters.brands.map((b) => (
               <span
                 key={b}
                 onClick={() => dispatch(toggleBrand(b))}
                 className="bg-gray-100 text-gray-800 border border-gray-300 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-gray-200"
               >
-                {t('brand') || 'Бренд'}: {b} <span className="font-bold">✕</span>
+                {b} <span className="font-bold">✕</span>
               </span>
             ))}
             {filters.sizes.map((s) => (
@@ -177,7 +322,8 @@ function CataloguePage() {
                 onClick={() => dispatch(toggleSize(s))}
                 className="bg-gray-100 text-gray-800 border border-gray-300 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-gray-200"
               >
-                {t('size') || 'Розмір'}: {s} <span className="font-bold">✕</span>
+                {t('size') || (isUa ? 'Розмір' : 'Size')}: {s}{' '}
+                <span className="font-bold">✕</span>
               </span>
             ))}
             {filters.colors.map((c) => (
@@ -186,7 +332,8 @@ function CataloguePage() {
                 onClick={() => dispatch(toggleColor(c))}
                 className="bg-gray-100 text-gray-800 border border-gray-300 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-gray-200"
               >
-                {t('color') || 'Колір'}: {c} <span className="font-bold">✕</span>
+                {t('color') || (isUa ? 'Колір' : 'Color')}: {c}{' '}
+                <span className="font-bold">✕</span>
               </span>
             ))}
             {filters.onlyDiscount && (
@@ -194,14 +341,15 @@ function CataloguePage() {
                 onClick={() => dispatch(toggleOnlyDiscount())}
                 className="bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-amber-100"
               >
-                {t('discount') || 'Знижка'} 🏷️ <span className="font-bold">✕</span>
+                {t('discount') || (isUa ? 'Знижка' : 'Discount')} 🏷️{' '}
+                <span className="font-bold">✕</span>
               </span>
             )}
             <button
               onClick={() => dispatch(resetFilters())}
               className="text-xs text-red-500 font-bold hover:underline ml-auto"
             >
-              {t('resetAll') || 'Скинути все'}
+              {t('resetAll') || (isUa ? 'Скинути все' : 'Reset all')}
             </button>
           </div>
         )}
@@ -210,20 +358,27 @@ function CataloguePage() {
         <main className="w-full flex flex-col gap-8">
           {error && (
             <div className="bg-red-50 text-red-500 p-4 rounded-xl border border-red-200 text-sm">
-              Помилка завантаження товарів: {error}
+              {isUa ? 'Помилка завантаження товарів:' : 'Error loading products:'} {error}
             </div>
           )}
 
           {filteredProducts.length === 0 ? (
             <div className="bg-white rounded-2xl p-16 text-center border border-gray-200 shadow-sm flex flex-col items-center">
               <div className="text-4xl mb-3">🔍</div>
-              <h3 className="text-lg font-bold text-gray-800 mb-1">{t('noProductsFound') || 'Товарів не знайдено'}</h3>
-              <p className="text-sm text-gray-500 mb-4">{t('tryResettingFilters') || 'Спробуйте змінити або скинути обрані фільтри'}</p>
+              <h3 className="text-lg font-bold text-gray-800 mb-1">
+                {t('noProductsFound') || (isUa ? 'Товарів не знайдено' : 'No products found')}
+              </h3>
+              <p className="text-sm text-gray-500 mb-4">
+                {t('tryResettingFilters') ||
+                  (isUa
+                    ? 'Спробуйте змінити або скинути обрані фільтри'
+                    : 'Try changing or resetting your selected filters')}
+              </p>
               <button
                 onClick={() => dispatch(resetFilters())}
                 className="px-6 py-2.5 bg-[#104c9a] text-white font-bold rounded-xl text-xs hover:brightness-110 shadow-md"
               >
-                {t('resetAll') || 'Скинути всі фільтри'}
+                {t('resetAll') || (isUa ? 'Скинути всі фільтри' : 'Reset all filters')}
               </button>
             </div>
           ) : (
