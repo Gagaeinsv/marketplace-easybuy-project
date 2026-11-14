@@ -7,11 +7,13 @@ import CartIcon from '@/components/icons/CartIcon';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { openCart, selectCartTotalItems } from '@/store/cart/slice';
 import { openFavorites, selectFavoriteIds } from '@/store/favorites/slice';
+import { selectCompareIds } from '@/store/compare/slice';
 
 const HeaderIcons = () => {
   const dispatch = useAppDispatch();
   const cartItemsCount = useAppSelector(selectCartTotalItems);
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const compareIds = useAppSelector(selectCompareIds);
 
   return (
     <ul className="flex items-center gap-5">
@@ -25,9 +27,14 @@ const HeaderIcons = () => {
           )}
         </button>
       </li>
-      <li className="hidden lg:flex">
-        <Link href="#">
+      <li className="hidden lg:flex relative">
+        <Link href="/profile?section=product" className="relative">
           <TouchIcon className="transition duration-200 group/icon hover:fill-white2 focus:fill-white2" />
+          {compareIds.length > 0 && (
+            <span className="absolute -top-1 -right-2 bg-[#ff7400] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+              {compareIds.length}
+            </span>
+          )}
         </Link>
       </li>
       <li className="relative">

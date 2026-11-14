@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart } from '@/store/cart/slice';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
 import FavoriteBtn from '@/components/button/favorite-btn/FavoriteBtn.jsx';
 import StarRating from '@/components/star-rating/StarRating.jsx';
 import SmallCartIcon from '@/components/icons/SmallCartIcon.jsx';
@@ -13,12 +14,20 @@ import { useLanguage } from '@/context/LanguageContext';
 export default function ProductCard({ id, isOnSale, image, title, brand, price, oldPrice }) {
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const compareIds = useAppSelector(selectCompareIds);
   const isFavorite = favoriteIds.includes(id);
-  const { t } = useLanguage();
+  const isCompared = id ? compareIds.includes(String(id)) : false;
+  const { t, locale } = useLanguage();
 
   const handleToggleFavorite = (e) => {
     e.preventDefault();
     if (id) dispatch(toggleFavorite(id));
+  };
+
+  const handleToggleCompare = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (id) dispatch(toggleCompare(String(id)));
   };
 
   const handleAddToCart = (e) => {
@@ -51,6 +60,52 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
           onClick={handleToggleFavorite}
         >
           <FavoriteBtn isFavorite={isFavorite} />
+        </button>
+        <button
+          type="button"
+          onClick={handleToggleCompare}
+          aria-label={
+            isCompared
+              ? locale === 'ua'
+                ? 'Видалити з порівняння'
+                : 'Remove from comparison'
+              : locale === 'ua'
+              ? 'Додати до порівняння'
+              : 'Add to comparison'
+          }
+          title={
+            isCompared
+              ? locale === 'ua'
+                ? 'У порівнянні'
+                : 'In comparison'
+              : locale === 'ua'
+              ? 'Порівняти'
+              : 'Compare'
+          }
+          className={`absolute top-12 right-2.5 z-20 transition-all duration-300 hover:scale-110 active:scale-95 pointer-events-auto p-1.5 rounded-full shadow-sm cursor-pointer ${
+            isCompared
+              ? 'bg-[#104c9a] text-white'
+              : 'bg-white/80 text-[#787e86] hover:text-[#104c9a]'
+          }`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            fill="none"
+            viewBox="0 0 32 32"
+            className="w-5 h-5"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="m12.703 24.15.297-.326v-1.612L8.133 11.939H5.867L1 22.212v1.69l.265.288a7.77 7.77 0 0 0 5.701 2.499h.026a7.77 7.77 0 0 0 5.71-2.538M11 23.039a5.68 5.68 0 0 1-4.014 1.65h-.021A5.68 5.68 0 0 1 3 23.105v-.441l4-8.445 4 8.445zm15.133-11.1h-2.266L19 22.212v1.69l.265.288a7.77 7.77 0 0 0 5.701 2.499h.026a7.77 7.77 0 0 0 5.71-2.538l.298-.327v-1.612zM29 23.038a5.68 5.68 0 0 1-4.014 1.65h-.021A5.68 5.68 0 0 1 21 23.105v-.441l4-8.445 4 8.445z"
+            />
+            <path
+              fill="currentColor"
+              d="M17 12.291a3.51 3.51 0 0 0 2.354-2.353H26v-2h-6.646a3.5 3.5 0 0 0-6.708 0H6v2h6.646A3.51 3.51 0 0 0 15 12.29v16.647H8.5v2h15v-2H17zm-2.5-3.353a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0"
+            />
+          </svg>
         </button>
         {image ? (
           <Image className="object-contain p-4 transition-transform duration-500 group-hover:scale-105" src={image} alt={title || 'Product'} fill sizes="(max-width: 768px) 50vw, 20vw" />

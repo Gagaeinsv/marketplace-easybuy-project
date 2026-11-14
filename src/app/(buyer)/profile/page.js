@@ -1,12 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Menu from '@/page-sections/Buyer/panel/Menu.jsx';
 import SectionContent from '@/page-sections/Buyer/panel/SectionContent.jsx';
 
-const UserPanel = () => {
-  const [activeSection, setActiveSection] = useState('menu');
-  
+const VALID_SECTIONS = new Set([
+  'menu',
+  'personalData',
+  'orders',
+  'cart',
+  'message',
+  'wishlist',
+  'product',
+  'payment',
+  'setting',
+  'help',
+]);
+
+const UserPanelContent = () => {
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get('section');
+  const initialSection =
+    sectionParam && VALID_SECTIONS.has(sectionParam) ? sectionParam : 'menu';
+
+  const [activeSection, setActiveSection] = useState(initialSection);
+
+  useEffect(() => {
+    if (sectionParam && VALID_SECTIONS.has(sectionParam)) {
+      setActiveSection(sectionParam);
+    }
+  }, [sectionParam]);
+
   // Default to personalData on desktop if menu is selected
   const displaySection = activeSection === 'menu' ? 'personalData' : activeSection;
 
@@ -29,6 +54,14 @@ const UserPanel = () => {
         
       </div>
     </div>
+  );
+};
+
+const UserPanel = () => {
+  return (
+    <Suspense fallback={<div className="bg-white md:bg-[#F8F9FA] min-h-screen py-10" />}>
+      <UserPanelContent />
+    </Suspense>
   );
 };
 

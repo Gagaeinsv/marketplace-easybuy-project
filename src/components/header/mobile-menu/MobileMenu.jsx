@@ -151,9 +151,9 @@ export default function MobileMenu({ onClose }) {
               {/* Nav List 3 */}
               <ul className="flex flex-col gap-4 py-2">
                 <li>
-                  <Link href="#" onClick={onClose} className="flex items-center gap-3 text-sm hover:text-brand-700 transition-colors">
+                  <Link href="/news" onClick={onClose} className="flex items-center gap-3 text-sm hover:text-brand-700 transition-colors">
                     <MegaphoneIcon className="w-5 h-5 text-gray-500" />
-                    <span>{t('news') || 'News'}</span>
+                    <span>{locale === 'ua' ? 'Новини' : 'News'}</span>
                   </Link>
                 </li>
                 <li>

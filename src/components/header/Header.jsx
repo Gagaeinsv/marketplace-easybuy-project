@@ -45,6 +45,9 @@ const Header = () => {
             <Link className="text-[16px] font-semibold text-white hover:text-brand-400 transition-colors leading-none" href="/sale">
               {t('sale')}
             </Link>
+            <Link className="text-[16px] font-semibold text-white hover:text-brand-400 transition-colors leading-none" href="/news">
+              {locale === 'ua' ? 'Новини' : 'News'}
+            </Link>
           </div>
 
           {/* Center group */}

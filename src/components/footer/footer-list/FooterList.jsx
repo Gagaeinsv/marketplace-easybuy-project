@@ -5,19 +5,19 @@ import { useLanguage } from '@/context/LanguageContext';
 
 const linkGroups = [
   [
-    { key: 'catalogue', text: 'Catalogue', href: '#!' },
-    { key: 'contacts', text: 'Contacts', href: '#!' },
+    { key: 'catalogue', text: 'Catalogue', href: '/catalogue' },
+    { key: 'contacts', text: 'Contacts', href: '/privacy-policy#contacts' },
     { key: 'sale', text: 'Sale', href: '/sale' }
   ],
   [
-    { key: 'deliveryPayment', text: 'Delivery and payment', href: '#!' },
-    { key: 'guarantee', text: 'Guarantee', href: '#!' },
-    { key: 'productReturn', text: 'Product return', href: '#!' }
+    { key: 'deliveryPayment', text: 'Delivery and payment', href: '/marketplace-guide#payment' },
+    { key: 'guarantee', text: 'Guarantee', href: '/guarantee' },
+    { key: 'productReturn', text: 'Product return', href: '/product-return' }
   ],
   [
-    { key: 'support', text: 'Support', href: '#!' },
-    { key: 'news', text: 'News', href: '#!' },
-    { key: 'marketplaceGuide', text: 'Marketplace Guide', href: '#!' }
+    { key: 'support', text: 'Support', href: '/product-return#faq' },
+    { key: 'news', text: 'News', href: '/news' },
+    { key: 'marketplaceGuide', text: 'Marketplace Guide', href: '/marketplace-guide' }
   ],
 ];
 
@@ -40,12 +40,12 @@ const FooterList = () => {
       <ul className="flex flex-col gap-3 md:hidden mt-2">
         <li>
           <Link href="/user-agreement" className="text-[15px] font-medium text-white hover:text-brand-400 transition-colors">
-            User Agreement
+            {t('userAgreement') || 'User Agreement'}
           </Link>
         </li>
         <li>
           <Link href="/privacy-policy" className="text-[15px] font-medium text-white hover:text-brand-400 transition-colors">
-            Privacy Policy
+            {t('privacyPolicy') || 'Privacy Policy'}
           </Link>
         </li>
       </ul>

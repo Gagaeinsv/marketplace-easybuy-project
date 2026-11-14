@@ -7,6 +7,7 @@ import favoritesReducer from '@/store/favorites/slice';
 import recentlyViewedReducer from '@/store/recently-viewed/slice';
 import checkoutReducer from '@/store/checkout/slice';
 import userReducer from '@/store/user/slice';
+import compareReducer from '@/store/compare/slice';
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     recentlyViewed: recentlyViewedReducer,
     checkout: checkoutReducer,
     user: userReducer,
+    compare: compareReducer,
   },
 });
 

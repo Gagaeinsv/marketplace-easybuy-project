@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart, openCart } from '@/store/cart/slice';
 import { openCheckout } from '@/store/checkout/slice';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
 import { addProductView } from '@/store/recently-viewed/slice';
 import LikeIcon from '@/components/icons/LikeIcon';
 import LinkIcon from '@/components/icons/LinkIcon';
@@ -84,6 +85,7 @@ export default function ProductDetailsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const compareIds = useAppSelector(selectCompareIds);
   const { t, locale } = useLanguage() as any;
   
   const [product, setProduct] = useState<ProductItem | null>(null);
@@ -174,6 +176,7 @@ export default function ProductDetailsPage() {
   }, [id, dispatch]);
 
   const isFavorited = product ? favoriteIds.includes(product.id) : false;
+  const isCompared = product ? compareIds.includes(String(product.id)) : false;
 
   const handleAddToCart = () => {
     if (!selectedSize) {
@@ -334,6 +337,51 @@ export default function ProductDetailsPage() {
                     title="В обране"
                   >
                     <LikeIcon className={`w-5 h-5 transition-colors ${isFavorited ? 'text-[#ff7400] fill-[#ff7400]' : 'text-[#104c9a] hover:text-[#ff7400]'}`} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (product) {
+                        const nextCompared = !isCompared;
+                        dispatch(toggleCompare(String(product.id)));
+                        showToast(
+                          nextCompared
+                            ? locale === 'ua'
+                              ? 'Додано до порівняння'
+                              : 'Added to comparison'
+                            : locale === 'ua'
+                            ? 'Видалено з порівняння'
+                            : 'Removed from comparison'
+                        );
+                      }
+                    }}
+                    className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                      isCompared
+                        ? 'bg-[#104c9a] border-[#104c9a] text-white'
+                        : 'border-gray-200 text-[#104c9a] hover:bg-blue-50 hover:text-[#ff7400]'
+                    }`}
+                    title={locale === 'ua' ? 'Порівняти' : 'Compare'}
+                    aria-label={locale === 'ua' ? 'Порівняти товар' : 'Compare product'}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      viewBox="0 0 32 32"
+                      className="w-5 h-5"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="m12.703 24.15.297-.326v-1.612L8.133 11.939H5.867L1 22.212v1.69l.265.288a7.77 7.77 0 0 0 5.701 2.499h.026a7.77 7.77 0 0 0 5.71-2.538M11 23.039a5.68 5.68 0 0 1-4.014 1.65h-.021A5.68 5.68 0 0 1 3 23.105v-.441l4-8.445 4 8.445zm15.133-11.1h-2.266L19 22.212v1.69l.265.288a7.77 7.77 0 0 0 5.701 2.499h.026a7.77 7.77 0 0 0 5.71-2.538l.298-.327v-1.612zM29 23.038a5.68 5.68 0 0 1-4.014 1.65h-.021A5.68 5.68 0 0 1 21 23.105v-.441l4-8.445 4 8.445z"
+                      />
+                      <path
+                        fill="currentColor"
+                        d="M17 12.291a3.51 3.51 0 0 0 2.354-2.353H26v-2h-6.646a3.5 3.5 0 0 0-6.708 0H6v2h6.646A3.51 3.51 0 0 0 15 12.29v16.647H8.5v2h15v-2H17zm-2.5-3.353a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0"
+                      />
+                    </svg>
                   </button>
                   
                   <button 
