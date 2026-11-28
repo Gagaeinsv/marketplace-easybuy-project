@@ -17,7 +17,8 @@ import { useLanguage } from '@/context/LanguageContext';
 const SignInForm = ({ onToggleMode = undefined }) => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isUa = locale === 'ua';
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorState, setErrorState] = useState(false);
@@ -25,14 +26,14 @@ const SignInForm = ({ onToggleMode = undefined }) => {
   const loginSchema = useMemo(() => {
     return Yup.object().shape({
       email: Yup.string()
-        .email(t('registrationFailed') || 'Некоректний email')
-        .required(t('passwordReqRequired') || 'Обов’язкове поле'),
+        .email(isUa ? 'Некоректний email' : 'Invalid email')
+        .required(t('passwordReqRequired') || (isUa ? 'Обов’язкове поле' : 'Required')),
       password: Yup.string()
-        .min(6, t('passwordReqMin') || 'Пароль має бути не менше 6 символів')
-        .max(50, t('passwordReqMax') || 'Пароль не може перевищувати 50 символів')
-        .required(t('passwordReqRequired') || 'Обов’язкове поле'),
+        .min(6, t('passwordReqMin') || (isUa ? 'Пароль має бути не менше 6 символів' : 'Password must be at least 6 characters'))
+        .max(50, t('passwordReqMax') || (isUa ? 'Пароль не може перевищувати 50 символів' : 'Password cannot exceed 50 characters'))
+        .required(t('passwordReqRequired') || (isUa ? 'Обов’язкове поле' : 'Required')),
     });
-  }, [t]);
+  }, [t, isUa]);
 
   const handleSubmit = async (values, actions) => {
     setIsLoading(true);
@@ -123,7 +124,7 @@ const SignInForm = ({ onToggleMode = undefined }) => {
                   border-none
                 `}
               >
-                {isLoading ? (t('loadingText') || 'Loading...') : (t('confirmBtn') || 'Next')}
+                {isLoading ? (t('loadingText') || (isUa ? 'Завантаження...' : 'Loading...')) : (t('logInAction') || (isUa ? 'Увійти' : 'Log In'))}
               </button>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[16px] mt-1">
@@ -135,7 +136,7 @@ const SignInForm = ({ onToggleMode = undefined }) => {
                 </Link>
 
                 <div className="flex items-center gap-[12px]">
-                  <span className="text-[#787e86]">{t('dontHaveAccount') || "Don't have an account?"}</span>
+                  <span className="text-[#787e86]">{isUa ? (t('dontHaveAccount') || 'Немає акаунту?') : "Don't have an account?"}</span>
                   {onToggleMode ? (
                     <button
                       type="button"
