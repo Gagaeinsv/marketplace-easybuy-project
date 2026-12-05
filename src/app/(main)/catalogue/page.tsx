@@ -73,6 +73,7 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
   const isInitialized = useRef(false);
 
   const activeCategoryId = initialCategoryId || searchParams?.get('category') || '';
+  const searchQuery = (searchParams?.get('search') || '').trim();
 
   const categoryTrail = useMemo(() => {
     if (!activeCategoryId) return [];
@@ -100,6 +101,7 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
     const queryParams: Record<string, string> = {};
     const urlCategory = searchParams?.get('category');
     if (urlCategory) queryParams.category = urlCategory;
+    if (searchQuery) queryParams.search = searchQuery;
     if (filters.brands.length) queryParams.brands = filters.brands.join(',');
     if (filters.sizes.length) queryParams.sizes = filters.sizes.join(',');
     if (filters.colors.length) queryParams.colors = filters.colors.join(',');
@@ -114,10 +116,19 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
       const queryStr = params.toString();
       router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
     }
-  }, [dispatch, filters, pathname, router, searchParams]);
+  }, [dispatch, filters, pathname, router, searchParams, searchQuery]);
 
   // Client-side filtering logic
   let filteredProducts = products.filter((product) => {
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const matchesName = product.name?.toLowerCase().includes(q);
+      const matchesDesc = product.description?.toLowerCase().includes(q);
+      const matchesArt = product.art?.toLowerCase().includes(q);
+      if (!matchesName && !matchesDesc && !matchesArt) {
+        return false;
+      }
+    }
     if (product.price < filters.price.min || product.price > filters.price.max) {
       return false;
     }
@@ -147,6 +158,20 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
     filters.rating !== null ||
     filters.price.min > 0 ||
     filters.price.max < 10000;
+
+  const handleClearSearch = () => {
+    const params = new URLSearchParams(searchParams?.toString() || '');
+    params.delete('search');
+    const queryStr = params.toString();
+    router.replace(queryStr ? `${pathname}?${queryStr}` : pathname, { scroll: false });
+  };
+
+  const handleResetAll = () => {
+    dispatch(resetFilters());
+    if (searchQuery) {
+      handleClearSearch();
+    }
+  };
 
   const activeLeafCategory =
     categoryTrail.length > 0 ? categoryTrail[categoryTrail.length - 1] : null;
@@ -293,11 +318,19 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
         )}
 
         {/* Active Filter Chips */}
-        {hasActiveFilters && (
+        {(hasActiveFilters || Boolean(searchQuery)) && (
           <div className="flex flex-wrap items-center gap-2 mb-6 bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
             <span className="text-xs font-bold text-gray-500 mr-2">
               {t('selectedFilters') || (isUa ? 'Обрані фільтри:' : 'Selected filters:')}
             </span>
+            {searchQuery && (
+              <span
+                onClick={handleClearSearch}
+                className="bg-blue-50 text-[#104c9a] border border-blue-200 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 cursor-pointer hover:bg-blue-100"
+              >
+                {isUa ? 'Пошук' : 'Search'}: &ldquo;{searchQuery}&rdquo; <span className="font-bold">✕</span>
+              </span>
+            )}
             {(filters.price.min > 0 || filters.price.max < 10000) && (
               <span
                 onClick={() => dispatch(setPriceRange({ min: 0, max: 10000 }))}
@@ -346,7 +379,7 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
               </span>
             )}
             <button
-              onClick={() => dispatch(resetFilters())}
+              onClick={handleResetAll}
               className="text-xs text-red-500 font-bold hover:underline ml-auto"
             >
               {t('resetAll') || (isUa ? 'Скинути все' : 'Reset all')}
@@ -375,7 +408,7 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
                     : 'Try changing or resetting your selected filters')}
               </p>
               <button
-                onClick={() => dispatch(resetFilters())}
+                onClick={handleResetAll}
                 className="px-6 py-2.5 bg-[#104c9a] text-white font-bold rounded-xl text-xs hover:brightness-110 shadow-md"
               >
                 {t('resetAll') || (isUa ? 'Скинути всі фільтри' : 'Reset all filters')}

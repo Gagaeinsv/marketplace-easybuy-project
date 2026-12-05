@@ -3,6 +3,7 @@
 import React from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { closeCart, removeFromCart, updateQuantity, clearCart, selectCartItems, selectIsCartOpen, selectCartTotalPrice, selectCartTotalItems } from '@/store/cart/slice';
+import { addToCartApi, removeFromCartApi } from '@/store/cart/operations';
 import { selectRecentlyViewed } from '@/store/recently-viewed/slice';
 import Image from 'next/image';
 import Button from '@/components/ui/Button/Button';
@@ -38,6 +39,7 @@ export default function CartDrawer() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsCartOpen);
   const items = useAppSelector(selectCartItems);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const totalPrice = useAppSelector(selectCartTotalPrice);
   const totalItemsCount = useAppSelector(selectCartTotalItems);
   const { t } = useLanguage();
@@ -82,7 +84,15 @@ export default function CartDrawer() {
                 <div className="flex justify-between items-center mb-4">
                   <span className="font-bold text-sm">{totalItemsCount} {totalItemsCount !== 1 ? t('itemsCount') : t('itemCount')}</span>
                   <button 
-                    onClick={() => dispatch(clearCart())}
+                    onClick={() => {
+                      const apiIds = items
+                        .map((i) => i.cartItemId)
+                        .filter((id): id is string => Boolean(id));
+                      dispatch(clearCart());
+                      if (isLoggedIn && apiIds.length > 0) {
+                        dispatch(removeFromCartApi(apiIds));
+                      }
+                    }}
                     className="text-[#104c9a] hover:underline text-sm font-medium cursor-pointer"
                   >
                     {t('deleteAll') || 'Видалити все'}
@@ -104,7 +114,12 @@ export default function CartDrawer() {
                           </Link>
                           <div className="flex flex-col gap-2 items-center">
                             <button 
-                              onClick={() => dispatch(removeFromCart({ id: item.id, size: item.size, color: item.color }))}
+                              onClick={() => {
+                                dispatch(removeFromCart({ id: item.id, size: item.size, color: item.color }));
+                                if (isLoggedIn && item.cartItemId) {
+                                  dispatch(removeFromCartApi([item.cartItemId]));
+                                }
+                              }}
                               className="text-[#ff7400] hover:text-orange-600 cursor-pointer"
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg>
@@ -123,7 +138,12 @@ export default function CartDrawer() {
                             <span className="px-1 text-xs font-medium w-4 text-center">{item.quantity}</span>
                             <button 
                               className="px-2.5 hover:bg-gray-100 text-gray-600 cursor-pointer"
-                              onClick={() => dispatch(updateQuantity({ id: item.id, size: item.size, color: item.color, quantity: item.quantity + 1 }))}
+                              onClick={() => {
+                                dispatch(updateQuantity({ id: item.id, size: item.size, color: item.color, quantity: item.quantity + 1 }));
+                                if (isLoggedIn) {
+                                  dispatch(addToCartApi({ productId: String(item.id), quantity: 1 }));
+                                }
+                              }}
                             >+</button>
                           </div>
                         </div>

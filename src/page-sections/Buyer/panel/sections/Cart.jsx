@@ -1,12 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { mockCart } from '@/data/mockCart';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  selectCartItems,
+  updateQuantity,
+  removeFromCart,
+} from '@/store/cart/slice';
+import { addToCartApi, removeFromCartApi } from '@/store/cart/operations';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { addFavoriteApi, removeFavoriteApi } from '@/store/favorites/operations';
+import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
+import { openCheckout } from '@/store/checkout/slice';
 
 // Inline Icons for Cart
 const TrashIcon = ({ className }) => (
@@ -45,23 +53,36 @@ const EmptyCartIllustration = () => (
   </div>
 );
 
+const getCartItemKey = (item) => `${item.id}-${item.size || ''}-${item.color || ''}`;
+
 const Cart = () => {
-  const { t } = useLanguage();
-  const [cartItems, setCartItems] = useState([]);
+  const { t, locale } = useLanguage();
   const [selectedIds, setSelectedIds] = useState([]);
-  const [compareIds, setCompareIds] = useState([]);
   const [toastMessage, setToastMessage] = useState('');
   const [mounted, setMounted] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const seenKeysRef = useRef(new Set());
 
   const dispatch = useAppDispatch();
+  const cartItems = useAppSelector(selectCartItems);
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const compareIds = useAppSelector(selectCompareIds);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
   useEffect(() => {
-    setCartItems(mockCart);
-    setSelectedIds(mockCart.map(item => item.id));
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const currentKeys = cartItems.map(getCartItemKey);
+    const currentSet = new Set(currentKeys);
+    setSelectedIds((prev) => {
+      const kept = prev.filter((key) => currentSet.has(key));
+      const newlyAdded = currentKeys.filter((key) => !seenKeysRef.current.has(key));
+      return [...kept, ...newlyAdded];
+    });
+    seenKeysRef.current = currentSet;
+  }, [cartItems]);
 
   useEffect(() => {
     if (toastMessage) {
@@ -73,44 +94,62 @@ const Cart = () => {
   if (!mounted) return null;
 
   const handleToggleCompare = (id) => {
-    setCompareIds(prev => 
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
-    );
-    setToastMessage('Compare list updated');
+    dispatch(toggleCompare(String(id)));
+    setToastMessage(locale === 'ua' ? 'Список порівняння оновлено' : 'Compare list updated');
+  };
+
+  const handleToggleFavorite = (id) => {
+    const isFav = favoriteIds.includes(id);
+    dispatch(toggleFavorite(id));
+    if (isLoggedIn) {
+      dispatch(isFav ? removeFavoriteApi(String(id)) : addFavoriteApi(String(id)));
+    }
   };
 
   const handleToggleSelectAll = () => {
     if (selectedIds.length === cartItems.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(cartItems.map(item => item.id));
+      setSelectedIds(cartItems.map(getCartItemKey));
     }
   };
 
-  const handleToggleItem = (id) => {
+  const handleToggleItem = (key) => {
     setSelectedIds(prev => 
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+      prev.includes(key) ? prev.filter(itemKey => itemKey !== key) : [...prev, key]
     );
   };
 
-  const handleUpdateQty = (id, delta) => {
-    setCartItems(prev => prev.map(item => {
-      if (item.id === id) {
-        const newQty = item.qty + delta;
-        return { ...item, qty: newQty > 0 ? newQty : 1 };
-      }
-      return item;
+  const handleUpdateQty = (item, delta) => {
+    const nextQty = Math.max(1, item.quantity + delta);
+    if (nextQty === item.quantity) return;
+    dispatch(updateQuantity({
+      id: item.id,
+      size: item.size,
+      color: item.color,
+      quantity: nextQty,
     }));
+    if (isLoggedIn && delta > 0) {
+      dispatch(addToCartApi({ productId: String(item.id), quantity: delta }));
+    }
   };
 
-  const handleRemove = (id) => {
-    setItemToDelete(id);
+  const handleRemove = (item) => {
+    setItemToDelete(item);
   };
 
   const confirmRemove = () => {
     if (itemToDelete) {
-      setCartItems(prev => prev.filter(item => item.id !== itemToDelete));
-      setSelectedIds(prev => prev.filter(selectedId => selectedId !== itemToDelete));
+      const key = getCartItemKey(itemToDelete);
+      dispatch(removeFromCart({
+        id: itemToDelete.id,
+        size: itemToDelete.size,
+        color: itemToDelete.color,
+      }));
+      if (isLoggedIn && itemToDelete.cartItemId) {
+        dispatch(removeFromCartApi([itemToDelete.cartItemId]));
+      }
+      setSelectedIds(prev => prev.filter(selectedKey => selectedKey !== key));
       setItemToDelete(null);
     }
   };
@@ -119,8 +158,8 @@ const Cart = () => {
     setItemToDelete(null);
   };
 
-  const selectedItems = cartItems.filter(item => selectedIds.includes(item.id));
-  const total = selectedItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
+  const selectedItems = cartItems.filter(item => selectedIds.includes(getCartItemKey(item)));
+  const total = selectedItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const subtotal = total; 
   const discount = 0;
 
@@ -161,15 +200,17 @@ const Cart = () => {
         
         <div className="flex flex-col gap-4 w-full md:w-[65%]">
           {cartItems.map(item => {
-            const isSelected = selectedIds.includes(item.id);
+            const itemKey = getCartItemKey(item);
+            const isSelected = selectedIds.includes(itemKey);
+            const isCompared = compareIds.includes(String(item.id));
             return (
               <div 
-                key={item.id} 
+                key={itemKey} 
                 className={`flex gap-4 p-4 border rounded-xl shadow-sm transition-all duration-200 ${isSelected ? 'bg-blue-50/50 border-blue-400 shadow-md' : 'bg-white border-gray-200 hover:border-blue-300 hover:shadow-md'}`}
               >
                 <div className="pt-2">
                   <div 
-                    onClick={() => handleToggleItem(item.id)}
+                    onClick={() => handleToggleItem(itemKey)}
                     className={`w-5 h-5 rounded flex items-center justify-center cursor-pointer border transition-colors ${isSelected ? 'bg-blue-600 border-blue-600' : 'border-gray-300 bg-white'}`}
                   >
                     {isSelected && (
@@ -181,29 +222,29 @@ const Cart = () => {
                 </div>
 
                 <div className="w-[80px] h-[80px] md:w-[120px] md:h-[120px] bg-gray-50 rounded-lg overflow-hidden flex-shrink-0 relative">
-                  <Image src={item.image} alt={item.name} fill sizes="100px" className="object-cover" />
+                  <Image src={item.image || '/images/empty-cart.svg'} alt={item.name} fill sizes="100px" className="object-cover" />
                 </div>
 
                 <div className="flex flex-col flex-grow justify-between">
                   <div className="flex justify-between items-start gap-2">
-                    <span className="text-blue-500 font-medium text-sm md:text-base line-clamp-3 leading-tight">
+                    <Link href={`/product/${item.id}`} className="text-blue-500 font-medium text-sm md:text-base line-clamp-3 leading-tight hover:text-[#104c9a]">
                       {item.name}
-                    </span>
+                    </Link>
                     
                     <div className="flex items-center gap-1 md:gap-3">
                       <button 
-                        onClick={() => dispatch(toggleFavorite(item.id))} 
-                        className={`p-1 transition-colors ${favoriteIds.includes(item.id) ? 'text-orange-500' : 'text-gray-400 hover:text-orange-500'}`}
+                        onClick={() => handleToggleFavorite(item.id)} 
+                        className={`p-1 transition-colors cursor-pointer ${favoriteIds.includes(item.id) ? 'text-orange-500' : 'text-gray-400 hover:text-orange-500'}`}
                       >
                         <HeartIcon className={`w-5 h-5 ${favoriteIds.includes(item.id) ? 'fill-orange-500' : ''}`} />
                       </button>
                       <button 
                         onClick={() => handleToggleCompare(item.id)} 
-                        className={`p-1 transition-colors ${compareIds.includes(item.id) ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'}`}
+                        className={`p-1 transition-colors cursor-pointer ${isCompared ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'}`}
                       >
                         <CompareIcon className="w-5 h-5" />
                       </button>
-                      <button onClick={() => handleRemove(item.id)} className="text-gray-400 hover:text-red-500 transition-colors p-1">
+                      <button onClick={() => handleRemove(item)} className="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer">
                         <TrashIcon className="w-5 h-5" />
                       </button>
                     </div>
@@ -212,21 +253,22 @@ const Cart = () => {
                   <div className="flex justify-between items-end mt-4">
                     <div className="flex items-center border border-gray-300 rounded-full bg-white">
                       <button 
-                        onClick={() => handleUpdateQty(item.id, -1)}
-                        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-blue-900 transition font-bold"
+                        onClick={() => handleUpdateQty(item, -1)}
+                        disabled={item.quantity <= 1}
+                        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-blue-900 disabled:opacity-40 transition font-bold cursor-pointer"
                       >
                         -
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold text-gray-700">{item.qty}</span>
+                      <span className="w-6 text-center text-sm font-semibold text-gray-700">{item.quantity}</span>
                       <button 
-                        onClick={() => handleUpdateQty(item.id, 1)}
-                        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-blue-900 transition font-bold"
+                        onClick={() => handleUpdateQty(item, 1)}
+                        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-blue-900 transition font-bold cursor-pointer"
                       >
                         +
                       </button>
                     </div>
 
-                    <span className="font-bold text-blue-900 text-lg">US ${item.price}</span>
+                    <span className="font-bold text-blue-900 text-lg">₴{item.price}</span>
                   </div>
                 </div>
               </div>
@@ -255,7 +297,12 @@ const Cart = () => {
               <span className="font-bold text-blue-900 text-xl">${total.toFixed(2)}</span>
             </div>
 
-            <button className="w-full bg-gradient-to-b from-[#4b99ff] to-[#071739] text-white font-bold py-4 rounded-xl shadow-lg hover:brightness-110 transition">
+            <button
+              type="button"
+              onClick={() => dispatch(openCheckout())}
+              disabled={selectedItems.length === 0}
+              className="w-full bg-gradient-to-b from-[#4b99ff] to-[#071739] text-white font-bold py-4 rounded-xl shadow-lg hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+            >
               {t('checkoutTitle')}
             </button>
           </div>

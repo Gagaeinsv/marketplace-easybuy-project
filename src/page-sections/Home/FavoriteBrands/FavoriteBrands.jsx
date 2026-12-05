@@ -30,7 +30,7 @@ export default function FavoriteBrands() {
          after:content-[""] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-blue-700
          after:origin-bottom-right after:scale-x-0 hover:after:scale-x-100
          after:transition-transform after:duration-300 after:ease-in-out '
-          href="#"
+          href="/catalogue"
         >
           <span className="hidden md:inline text-4xl">{t('shopNow')}</span>
           <LinkIcon className="transition-transform duration-300 ease-in-out group-hover:translate-x-[5px]" />

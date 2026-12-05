@@ -5,7 +5,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectFavoriteIds, toggleFavorite, clearFavorites } from '@/store/favorites/slice';
+import { fetchFavorites, addFavoriteApi, removeFavoriteApi } from '@/store/favorites/operations';
+import { fetchProducts } from '@/store/products/operations';
 import { addToCart, openCart } from '@/store/cart/slice';
+import { addToCartApi } from '@/store/cart/operations';
 import { useLanguage } from '@/context/LanguageContext';
 import SmallCartIcon from '@/components/icons/SmallCartIcon';
 import StarRating from '@/components/star-rating/StarRating';
@@ -368,6 +371,7 @@ export default function FavoritesPage() {
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const storeProducts = useAppSelector((state) => state.products.items);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const { t, locale } = useLanguage() as { t: (k: string) => string; locale: 'ua' | 'en' };
   const isUa = locale === 'ua';
 
@@ -397,6 +401,15 @@ export default function FavoritesPage() {
     setSubscribedBrands(readStoredList<SubscribedBrandItem>(STORAGE_KEYS.brands, defaultSubscribedBrands));
     setIsHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (storeProducts.length === 0) {
+      dispatch(fetchProducts());
+    }
+    if (isLoggedIn) {
+      dispatch(fetchFavorites());
+    }
+  }, [dispatch, isLoggedIn, storeProducts.length]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -482,13 +495,22 @@ export default function FavoritesPage() {
         quantity: 1,
         size: 'S',
       }));
+      if (isLoggedIn) {
+        dispatch(addToCartApi({ productId: String(item.id), quantity: 1 }));
+      }
     });
     showToast(t('allMovedToCartToast') || 'Всі збережені товари додано до вашого кошика!');
     dispatch(openCart());
   };
 
   const handleClearFavorites = () => {
+    const prevIds = [...favoriteIds];
     dispatch(clearFavorites());
+    if (isLoggedIn) {
+      prevIds.forEach((favId) => {
+        dispatch(removeFavoriteApi(String(favId)));
+      });
+    }
     showToast(t('wishlistClearedToast') || 'Список бажань очищено');
   };
 
@@ -738,6 +760,9 @@ export default function FavoritesPage() {
                         <button
                           onClick={() => {
                             dispatch(toggleFavorite(typedItem.id));
+                            if (isLoggedIn) {
+                              dispatch(removeFavoriteApi(String(typedItem.id)));
+                            }
                             showToast(t('removedFromFavorites') || (isUa ? 'Видалено з обраного' : 'Removed from favorites'));
                           }}
                           className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 shadow-sm flex items-center justify-center text-red-500 hover:scale-110 transition-transform cursor-pointer"
@@ -777,6 +802,9 @@ export default function FavoritesPage() {
                             quantity: 1,
                             size: 'S',
                           }));
+                          if (isLoggedIn) {
+                            dispatch(addToCartApi({ productId: String(typedItem.id), quantity: 1 }));
+                          }
                           showToast(t('addedToCartToast') || (isUa ? 'Товар додано до кошика!' : 'Added to cart!'));
                           dispatch(openCart());
                         }}
@@ -844,8 +872,16 @@ export default function FavoritesPage() {
                       </div>
                       <button
                         onClick={() => {
+                          const wasFavorited = favoriteIds.includes(item.id);
                           dispatch(toggleFavorite(item.id));
-                          showToast(favoriteIds.includes(item.id)
+                          if (isLoggedIn) {
+                            if (wasFavorited) {
+                              dispatch(removeFavoriteApi(String(item.id)));
+                            } else {
+                              dispatch(addFavoriteApi(String(item.id)));
+                            }
+                          }
+                          showToast(wasFavorited
                             ? (t('removedFromFavorites') || (isUa ? 'Видалено з обраного' : 'Removed from favorites'))
                             : (t('addedToFavorites') || (isUa ? 'Додано до обраного' : 'Added to favorites')));
                         }}
@@ -883,6 +919,9 @@ export default function FavoritesPage() {
                           quantity: 1,
                           size: 'M',
                         }));
+                        if (isLoggedIn) {
+                          dispatch(addToCartApi({ productId: String(item.id), quantity: 1 }));
+                        }
                         showToast(t('addedToCartToast') || (isUa ? 'Товар додано до кошика!' : 'Added to cart!'));
                       }}
                       className="w-full bg-[#104c9a] text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-blue-800 transition-colors shadow-sm cursor-pointer"

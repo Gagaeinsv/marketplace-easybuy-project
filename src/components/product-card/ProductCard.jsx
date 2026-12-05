@@ -4,7 +4,9 @@ import Image from 'next/image.js';
 import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart } from '@/store/cart/slice';
+import { addToCartApi } from '@/store/cart/operations';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { addFavoriteApi, removeFavoriteApi } from '@/store/favorites/operations';
 import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
 import FavoriteBtn from '@/components/button/favorite-btn/FavoriteBtn.jsx';
 import StarRating from '@/components/star-rating/StarRating.jsx';
@@ -15,13 +17,19 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const compareIds = useAppSelector(selectCompareIds);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const isFavorite = favoriteIds.includes(id);
   const isCompared = id ? compareIds.includes(String(id)) : false;
   const { t, locale } = useLanguage();
 
   const handleToggleFavorite = (e) => {
     e.preventDefault();
-    if (id) dispatch(toggleFavorite(id));
+    if (id) {
+      dispatch(toggleFavorite(id));
+      if (isLoggedIn) {
+        dispatch(isFavorite ? removeFavoriteApi(String(id)) : addFavoriteApi(String(id)));
+      }
+    }
   };
 
   const handleToggleCompare = (e) => {
@@ -41,6 +49,9 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
         image,
         quantity: 1,
       }));
+      if (isLoggedIn) {
+        dispatch(addToCartApi({ productId: String(id), quantity: 1 }));
+      }
     }
   };
 

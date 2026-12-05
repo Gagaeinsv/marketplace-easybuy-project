@@ -4,14 +4,16 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import axios from 'axios';
+import axios from '@/services/api/axiosClient';
 import ProductGallery from '@/components/product-details/ProductGallery';
 import { ProductItem } from '@/store/products/operations';
 import StarRating from '@/components/star-rating/StarRating';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart, openCart } from '@/store/cart/slice';
+import { addToCartApi } from '@/store/cart/operations';
 import { openCheckout } from '@/store/checkout/slice';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { addFavoriteApi, removeFavoriteApi } from '@/store/favorites/operations';
 import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
 import { addProductView } from '@/store/recently-viewed/slice';
 import LikeIcon from '@/components/icons/LikeIcon';
@@ -86,6 +88,7 @@ export default function ProductDetailsPage() {
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const compareIds = useAppSelector(selectCompareIds);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const { t, locale } = useLanguage() as any;
   
   const [product, setProduct] = useState<ProductItem | null>(null);
@@ -196,6 +199,9 @@ export default function ProductDetailsPage() {
         size: selectedSize,
         color: selectedColor || undefined,
       }));
+      if (isLoggedIn) {
+        dispatch(addToCartApi({ productId: String(product.id), quantity: 1 }));
+      }
       showToast(t('addedToCartToast') || 'Товар додано до кошика!');
       dispatch(openCart());
     }
@@ -218,6 +224,9 @@ export default function ProductDetailsPage() {
         size: selectedSize,
         color: selectedColor || undefined,
       }));
+      if (isLoggedIn) {
+        dispatch(addToCartApi({ productId: String(product.id), quantity: 1 }));
+      }
       dispatch(openCheckout());
     }
   };
@@ -329,8 +338,16 @@ export default function ProductDetailsPage() {
                   <button 
                     onClick={() => {
                       if (product) {
+                        const wasFavorited = isFavorited;
                         dispatch(toggleFavorite(product.id));
-                        showToast(isFavorited ? (t('removedFromFavorites') || 'Видалено з обраного') : (t('addedToFavorites') || 'Додано до обраного'));
+                        if (isLoggedIn) {
+                          if (wasFavorited) {
+                            dispatch(removeFavoriteApi(String(product.id)));
+                          } else {
+                            dispatch(addFavoriteApi(String(product.id)));
+                          }
+                        }
+                        showToast(wasFavorited ? (t('removedFromFavorites') || 'Видалено з обраного') : (t('addedToFavorites') || 'Додано до обраного'));
                       }
                     }}
                     className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-orange-50 transition-colors"

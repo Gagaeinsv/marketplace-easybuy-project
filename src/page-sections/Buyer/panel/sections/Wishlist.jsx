@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAppSelector } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectFavoriteIds } from '@/store/favorites/slice';
+import { fetchFavorites } from '@/store/favorites/operations';
+import { fetchProducts } from '@/store/products/operations';
 import { mockProducts } from '@/data/mockProducts';
 import ProductCard from '@/components/product-card/ProductCard';
 import ShareIcon from '@/components/icons/ShareIcon';
@@ -227,7 +229,10 @@ const EmptyWishlistIllustration = () => {
 const Wishlist = () => {
   const { t, locale } = useLanguage();
   const isUa = locale === 'ua';
+  const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const storeProducts = useAppSelector((state) => state.products.items);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
   const [activeTab, setActiveTab] = useState('products');
   const [savedSearches, setSavedSearches] = useState(defaultSavedSearches);
@@ -246,6 +251,15 @@ const Wishlist = () => {
     setSubscribedBrands(readStoredList(STORAGE_KEYS.brands, defaultSubscribedBrands));
     setIsHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (storeProducts.length === 0) {
+      dispatch(fetchProducts());
+    }
+    if (isLoggedIn) {
+      dispatch(fetchFavorites());
+    }
+  }, [dispatch, isLoggedIn, storeProducts.length]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -279,7 +293,25 @@ const Wishlist = () => {
     setTimeout(() => setToastMsg(null), 2600);
   };
 
-  const favoriteProducts = mockProducts.filter(p => favoriteIds.includes(p.id));
+  const availableProducts = useMemo(() => {
+    const mappedStoreProducts = storeProducts.map((item) => ({
+      id: item.id,
+      title: item.name,
+      image: item.mainImageUrl,
+      price: item.price,
+      oldPrice: item.discountValue ? item.price + item.discountValue : undefined,
+      isOnSale: item.discountStatus !== 'NONE' && Boolean(item.discountValue),
+      brand: 'EasyBuy',
+    }));
+    mockProducts.forEach((mockItem) => {
+      if (!mappedStoreProducts.some((p) => p.id === mockItem.id)) {
+        mappedStoreProducts.push(mockItem);
+      }
+    });
+    return mappedStoreProducts;
+  }, [storeProducts]);
+
+  const favoriteProducts = availableProducts.filter(p => favoriteIds.includes(p.id));
   const activeBrandsCount = useMemo(
     () => subscribedBrands.filter(b => b.subscribed).length,
     [subscribedBrands]
