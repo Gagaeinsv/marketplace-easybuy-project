@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -21,6 +21,7 @@ import LinkIcon from '@/components/icons/LinkIcon';
 import SmallCartIcon from '@/components/icons/SmallCartIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import Modal from '@/components/modal/Modal';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 const mockSizes = ['XS', 'S', 'M', 'L', 'XL'];
 const mockColors = [
@@ -97,6 +98,7 @@ export default function ProductDetailsPage() {
 
   // Toast / notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const lastTrackedProductIdRef = useRef<string | null>(null);
 
   // Variant Selection State
   const [selectedSize, setSelectedSize] = useState<string | null>('S');
@@ -181,6 +183,20 @@ export default function ProductDetailsPage() {
   const isFavorited = product ? favoriteIds.includes(product.id) : false;
   const isCompared = product ? compareIds.includes(String(product.id)) : false;
 
+  useEffect(() => {
+    if (!product?.id) return;
+    if (lastTrackedProductIdRef.current !== String(product.id)) {
+      lastTrackedProductIdRef.current = String(product.id);
+      trackEvent(ANALYTICS_EVENTS.PRODUCT_VIEWED, {
+        product_id: String(product.id),
+        store_id: product.shopId || 'yourfashion',
+        category_id: product.categoryId || 'unknown',
+        price: Number(product.price) || 0,
+        in_stock: (product.stock ?? 1) > 0,
+      });
+    }
+  }, [product]);
+
   const handleAddToCart = () => {
     if (!selectedSize) {
       setValidationError(t('pleaseSelectSizeToast') || 'Будь ласка, оберіть розмір');
@@ -199,6 +215,13 @@ export default function ProductDetailsPage() {
         size: selectedSize,
         color: selectedColor || undefined,
       }));
+      trackEvent(ANALYTICS_EVENTS.ADD_TO_CART, {
+        product_id: String(product.id),
+        store_id: product.shopId || 'yourfashion',
+        price: Number(product.price) || 0,
+        qty: 1,
+        is_guest: !isLoggedIn,
+      });
       if (isLoggedIn) {
         dispatch(addToCartApi({ productId: String(product.id), quantity: 1 }));
       }
@@ -224,6 +247,13 @@ export default function ProductDetailsPage() {
         size: selectedSize,
         color: selectedColor || undefined,
       }));
+      trackEvent(ANALYTICS_EVENTS.ADD_TO_CART, {
+        product_id: String(product.id),
+        store_id: product.shopId || 'yourfashion',
+        price: Number(product.price) || 0,
+        qty: 1,
+        is_guest: !isLoggedIn,
+      });
       if (isLoggedIn) {
         dispatch(addToCartApi({ productId: String(product.id), quantity: 1 }));
       }
@@ -315,7 +345,17 @@ export default function ProductDetailsPage() {
             {/* Seller Shop */}
             <div className="flex items-center gap-2 text-[#104c9a] text-sm font-semibold mb-2">
               <span>{t('sellerPrefix') || 'Продавець'}:</span>
-              <Link href="/catalogue" className="font-bold underline hover:text-[#ff7400] transition-colors">
+              <Link
+                href="/catalogue"
+                onClick={() =>
+                  trackEvent(ANALYTICS_EVENTS.STORE_CONTACT_CLICKED, {
+                    store_id: product.shopId || 'yourfashion',
+                    product_id: String(product.id),
+                    channel: 'store_link',
+                  })
+                }
+                className="font-bold underline hover:text-[#ff7400] transition-colors"
+              >
                 {t('shopStore') || 'Магазин'} "YourFashion"
               </Link>
               <span className="text-xs bg-green-50 text-green-700 font-bold px-2 py-0.5 rounded-full border border-green-200 ml-1">
@@ -340,6 +380,13 @@ export default function ProductDetailsPage() {
                       if (product) {
                         const wasFavorited = isFavorited;
                         dispatch(toggleFavorite(product.id));
+                        if (!wasFavorited) {
+                          trackEvent(ANALYTICS_EVENTS.ADD_TO_FAVORITES, {
+                            product_id: String(product.id),
+                            store_id: product.shopId || 'yourfashion',
+                            is_guest: !isLoggedIn,
+                          });
+                        }
                         if (isLoggedIn) {
                           if (wasFavorited) {
                             dispatch(removeFavoriteApi(String(product.id)));

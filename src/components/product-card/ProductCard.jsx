@@ -12,6 +12,7 @@ import FavoriteBtn from '@/components/button/favorite-btn/FavoriteBtn.jsx';
 import StarRating from '@/components/star-rating/StarRating.jsx';
 import SmallCartIcon from '@/components/icons/SmallCartIcon.jsx';
 import { useLanguage } from '@/context/LanguageContext';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 export default function ProductCard({ id, isOnSale, image, title, brand, price, oldPrice }) {
   const dispatch = useAppDispatch();
@@ -26,6 +27,13 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
     e.preventDefault();
     if (id) {
       dispatch(toggleFavorite(id));
+      if (!isFavorite) {
+        trackEvent(ANALYTICS_EVENTS.ADD_TO_FAVORITES, {
+          product_id: String(id),
+          store_id: brand || 'unknown',
+          is_guest: !isLoggedIn,
+        });
+      }
       if (isLoggedIn) {
         dispatch(isFavorite ? removeFavoriteApi(String(id)) : addFavoriteApi(String(id)));
       }
@@ -49,6 +57,13 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
         image,
         quantity: 1,
       }));
+      trackEvent(ANALYTICS_EVENTS.ADD_TO_CART, {
+        product_id: String(id),
+        store_id: brand || 'unknown',
+        price: Number(price) || 0,
+        qty: 1,
+        is_guest: !isLoggedIn,
+      });
       if (isLoggedIn) {
         dispatch(addToCartApi({ productId: String(id), quantity: 1 }));
       }

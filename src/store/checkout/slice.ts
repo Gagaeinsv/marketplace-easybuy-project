@@ -24,7 +24,7 @@ export interface CheckoutState {
     error: string;
   };
   paymentData: {
-    method: 'card_online' | 'cash_on_delivery';
+    method: 'cash_on_delivery' | 'direct_seller_transfer' | 'card_online';
     comment: string;
     callMeBack: boolean;
   };
@@ -58,7 +58,7 @@ const initialState: CheckoutState = {
     error: '',
   },
   paymentData: {
-    method: 'card_online',
+    method: 'cash_on_delivery',
     comment: '',
     callMeBack: false,
   },

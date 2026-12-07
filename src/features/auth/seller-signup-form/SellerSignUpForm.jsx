@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import TextInput from '@/components/input/TextInput';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 export default function SellerSignUpForm() {
   const router = useRouter();
@@ -70,6 +71,11 @@ export default function SellerSignUpForm() {
       );
 
       if (register.fulfilled.match(result)) {
+        trackEvent(ANALYTICS_EVENTS.SELLER_REGISTERED, {
+          country: values.number?.startsWith('+39') ? 'IT' : 'UA',
+          lang: locale,
+          source: 'seller_signup_form',
+        });
         if (typeof window !== 'undefined' && values.email) {
           sessionStorage.setItem('registeredEmail', values.email);
         }

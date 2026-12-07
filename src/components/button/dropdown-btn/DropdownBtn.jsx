@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,13 +8,34 @@ import { useRouter } from 'next/navigation';
 import { CategoryIcon } from '@/components/icons/CategoryIcons';
 import { catalogData } from '@/data/catalogData';
 import { catalogTranslations } from '@/data/catalogTranslations';
+import { useAppSelector } from '@/store/hooks';
+import { filterVisibleCategories } from '@/utils/catalogVisibility';
 
 const DropdownBtn = () => {
+  const products = useAppSelector((state) => state.products?.items || []);
+  const visibleCatalog = useMemo(
+    () => filterVisibleCategories(catalogData, products),
+    [products]
+  );
+
   const [isOpen, setIsOpen] = useState(false);
-  const [activeL1, setActiveL1] = useState(catalogData[0]);
-  const [activeL2, setActiveL2] = useState(catalogData[0]?.children ? catalogData[0].children[0] : null);
+  const [activeL1, setActiveL1] = useState(() => visibleCatalog[0] || null);
+  const [activeL2, setActiveL2] = useState(() => visibleCatalog[0]?.children?.[0] || null);
   const { t, locale } = useLanguage();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!visibleCatalog.length) {
+      setActiveL1(null);
+      setActiveL2(null);
+      return;
+    }
+    const stillVisible = visibleCatalog.find((cat) => cat.id === activeL1?.id) || visibleCatalog[0];
+    if (stillVisible?.id !== activeL1?.id) {
+      setActiveL1(stillVisible);
+      setActiveL2(stillVisible?.children?.[0] || null);
+    }
+  }, [visibleCatalog, activeL1]);
 
   const getLabel = (label) => {
     if (locale === 'ua') {
@@ -57,29 +78,36 @@ const DropdownBtn = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Column 1: Level 1 Categories */}
-            <div className="w-[300px] bg-white border-r border-gray-200 overflow-y-auto py-4 custom-scrollbar">
-              {catalogData.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.id}`}
-                  onClick={closeMenu}
-                  className={`flex items-center justify-between px-6 py-2.5 cursor-pointer transition-colors ${activeL1?.id === cat.id ? 'text-brand-700 bg-brand-50/40 font-medium' : 'text-gray-600 hover:text-brand-700 hover:bg-brand-50/20'}`}
-                  onMouseEnter={() => {
-                    setActiveL1(cat);
-                    setActiveL2(cat.children ? cat.children[0] : null);
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <CategoryIcon name={cat.icon} className="w-[20px] h-[20px]" />
-                    <span className="text-[15px]">{getLabel(cat.label)}</span>
-                  </div>
-                  {cat.children && (
-                    <svg width="6" height="10" viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1 9L5 5L1 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  )}
-                </Link>
-              ))}
+            <div className="w-[300px] bg-white border-r border-gray-200 overflow-y-auto py-4 custom-scrollbar flex flex-col justify-between">
+              <div>
+                {visibleCatalog.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.id}`}
+                    onClick={closeMenu}
+                    className={`flex items-center justify-between px-6 py-2.5 cursor-pointer transition-colors ${activeL1?.id === cat.id ? 'text-brand-700 bg-brand-50/40 font-medium' : 'text-gray-600 hover:text-brand-700 hover:bg-brand-50/20'}`}
+                    onMouseEnter={() => {
+                      setActiveL1(cat);
+                      setActiveL2(cat.children ? cat.children[0] : null);
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <CategoryIcon name={cat.icon} className="w-[20px] h-[20px]" />
+                      <span className="text-[15px]">{getLabel(cat.label)}</span>
+                    </div>
+                    {cat.children && (
+                      <svg width="6" height="10" viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 9L5 5L1 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </Link>
+                ))}
+              </div>
+              <div className="px-6 pt-4 pb-2 mt-4 border-t border-gray-100 text-[12px] text-gray-400">
+                {locale === 'ua'
+                  ? 'Нові категорії відкриваються щотижня'
+                  : 'New categories open every week'}
+              </div>
             </div>
 
             {/* Column 2: Level 2 Categories */}

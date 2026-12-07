@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 import {
   selectIsCheckoutOpen,
   closeCheckout,
@@ -42,7 +43,25 @@ export default function CheckoutModal() {
   
   const cartItems = useAppSelector(selectCartItems);
   const subtotalPrice = useAppSelector(selectCartTotalPrice);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const { t, locale } = useLanguage() as any;
+  const isUa = locale === 'ua';
+  const isStripeLiveEnabled = process.env.NEXT_PUBLIC_STRIPE_LIVE === 'true';
+  const hasTrackedOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !orderSuccess.isSuccess && !hasTrackedOpenRef.current) {
+      hasTrackedOpenRef.current = true;
+      trackEvent(ANALYTICS_EVENTS.CHECKOUT_STARTED, {
+        cart_value: subtotalPrice,
+        items_count: cartItems.length,
+        is_guest: !isLoggedIn,
+      });
+    }
+    if (!isOpen) {
+      hasTrackedOpenRef.current = false;
+    }
+  }, [isOpen, orderSuccess.isSuccess, subtotalPrice, cartItems.length, isLoggedIn]);
 
   if (!isOpen) return null;
 
@@ -99,13 +118,38 @@ export default function CheckoutModal() {
       }
     }
     setValidationError('');
+    const stepKeys = ['contacts', 'delivery', 'discounts', 'payment'];
+    trackEvent(ANALYTICS_EVENTS.CHECKOUT_STEP_COMPLETED, {
+      step_number: currentStep + 1,
+      step_name: stepKeys[currentStep] || steps[currentStep],
+      delivery_method: deliveryData.method,
+      promo_code: discountData.isApplied ? discountData.promoCode : undefined,
+      is_guest: !isLoggedIn,
+    });
+
     if (currentStep < 3) {
       dispatch(setStep(currentStep + 1));
     } else if (currentStep === 3) {
       // Complete order
+      const effectivePaymentMethod =
+        !isStripeLiveEnabled && paymentData.method === 'card_online'
+          ? 'cash_on_delivery'
+          : paymentData.method;
       const randomOrderId = `EB-${Math.floor(100000 + Math.random() * 900000)}`;
       dispatch(completeOrder(randomOrderId));
       dispatch(clearCart());
+      trackEvent(ANALYTICS_EVENTS.ORDER_CREATED, {
+        order_id: randomOrderId,
+        order_value: finalPrice,
+        payment_method: effectivePaymentMethod,
+        delivery_method: deliveryData.method,
+        is_guest: !isLoggedIn,
+      });
+      trackEvent(ANALYTICS_EVENTS.PAYMENT_RESULT, {
+        order_id: randomOrderId,
+        status: isStripeLiveEnabled ? 'succeeded' : 'beta_deferred',
+        method: effectivePaymentMethod,
+      });
     }
   };
 
@@ -511,53 +555,91 @@ export default function CheckoutModal() {
             {currentStep === 3 && !orderSuccess.isSuccess && (
               <div className="flex flex-col animate-fadeIn">
                 <h3 className="text-sm font-bold text-[#104c9a] uppercase tracking-wider mb-3">
-                  {t('paymentMethod') || 'Спосіб оплати'}
+                  {t('paymentMethod') || (isUa ? 'Спосіб оплати' : 'Payment method')}
                 </h3>
+
+                {!isStripeLiveEnabled && (
+                  <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-[#104c9a]">
+                    <div className="font-bold mb-1">
+                      {isUa ? 'Public Beta (0% комісії платформи)' : 'Public Beta (0% platform fee)'}
+                    </div>
+                    <p className="text-gray-700 leading-relaxed">
+                      {isUa
+                        ? 'Платформа не списує кошти з картки онлайн: оплата відбувається при отриманні або напряму продавцю після підтвердження замовлення.'
+                        : 'The platform does not charge cards online during Beta: pay on delivery or directly to the seller after order confirmation.'}
+                    </p>
+                  </div>
+                )}
 
                 {/* Payment Options */}
                 <div className="flex flex-col gap-2.5 mb-5">
-                  <label className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${paymentData.method === 'card_online' ? 'border-[#104c9a] bg-blue-50/40 ring-1 ring-[#104c9a]' : 'border-gray-200 hover:bg-gray-50'}`}>
-                    <input 
-                      type="radio" 
-                      name="method" 
-                      value="card_online" 
-                      checked={paymentData.method === 'card_online'}
-                      onChange={handlePaymentChange}
-                      className="accent-[#104c9a] w-4 h-4"
-                    />
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-gray-800">
-                        {t('cardOnline') || 'Оплата онлайн (Visa / Mastercard / Stripe)'}
-                      </span>
-                      <span className="text-[11px] text-gray-500">Миттєва безпечна оплата без комісії</span>
-                    </div>
-                  </label>
+                  {isStripeLiveEnabled && (
+                    <label className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${paymentData.method === 'card_online' ? 'border-[#104c9a] bg-blue-50/40 ring-1 ring-[#104c9a]' : 'border-gray-200 hover:bg-gray-50'}`}>
+                      <input 
+                        type="radio" 
+                        name="method" 
+                        value="card_online" 
+                        checked={paymentData.method === 'card_online'}
+                        onChange={handlePaymentChange}
+                        className="accent-[#104c9a] w-4 h-4"
+                      />
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-gray-800">
+                          {t('cardOnline') || (isUa ? 'Оплата онлайн (Visa / Mastercard / Stripe)' : 'Pay online (Visa / Mastercard / Stripe)')}
+                        </span>
+                        <span className="text-[11px] text-gray-500">
+                          {isUa ? 'Миттєва безпечна оплата без комісії' : 'Instant secure card payment with 0% fee'}
+                        </span>
+                      </div>
+                    </label>
+                  )}
 
-                  <label className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${paymentData.method === 'cash_on_delivery' ? 'border-[#104c9a] bg-blue-50/40 ring-1 ring-[#104c9a]' : 'border-gray-200 hover:bg-gray-50'}`}>
+                  <label className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${(paymentData.method === 'cash_on_delivery' || (!isStripeLiveEnabled && paymentData.method === 'card_online')) ? 'border-[#104c9a] bg-blue-50/40 ring-1 ring-[#104c9a]' : 'border-gray-200 hover:bg-gray-50'}`}>
                     <input 
                       type="radio" 
                       name="method" 
                       value="cash_on_delivery" 
-                      checked={paymentData.method === 'cash_on_delivery'}
+                      checked={paymentData.method === 'cash_on_delivery' || (!isStripeLiveEnabled && paymentData.method === 'card_online')}
                       onChange={handlePaymentChange}
                       className="accent-[#104c9a] w-4 h-4"
                     />
                     <div className="flex flex-col">
                       <span className="text-sm font-semibold text-gray-800">
-                        {t('cashOnDelivery') || 'Оплата при отриманні (післяплата)'}
+                        {t('cashOnDelivery') || (isUa ? 'Оплата при отриманні (післяплата)' : 'Cash on delivery')}
                       </span>
-                      <span className="text-[11px] text-gray-500">Оплата у відділенні після огляду товару</span>
+                      <span className="text-[11px] text-gray-500">
+                        {isUa ? 'Оплата у відділенні пошти або при самовивозі після огляду' : 'Pay at pickup or parcel branch after inspecting the order'}
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${paymentData.method === 'direct_seller_transfer' ? 'border-[#104c9a] bg-blue-50/40 ring-1 ring-[#104c9a]' : 'border-gray-200 hover:bg-gray-50'}`}>
+                    <input 
+                      type="radio" 
+                      name="method" 
+                      value="direct_seller_transfer" 
+                      checked={paymentData.method === 'direct_seller_transfer'}
+                      onChange={handlePaymentChange}
+                      className="accent-[#104c9a] w-4 h-4"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold text-gray-800">
+                        {isUa ? 'Прямий переказ продавцю (IBAN / картка)' : 'Direct transfer to seller (IBAN / card)'}
+                      </span>
+                      <span className="text-[11px] text-gray-500">
+                        {isUa ? 'Продавець надішле реквізити після підтвердження наявності товару' : 'Seller sends payment details after confirming item availability'}
+                      </span>
                     </div>
                   </label>
                 </div>
 
                 {/* Order Comment */}
                 <div className="flex flex-col gap-1 mb-4">
-                  <label className="text-xs font-bold text-gray-700">{t('commentLabel') || 'Коментар до замовлення'}</label>
+                  <label className="text-xs font-bold text-gray-700">{t('commentLabel') || (isUa ? 'Коментар до замовлення' : 'Order comment')}</label>
                   <textarea 
                     name="comment"
                     rows={2}
-                    placeholder={t('commentPlaceholder') || 'Побажання щодо доставки або упакування...'}
+                    placeholder={t('commentPlaceholder') || (isUa ? 'Побажання щодо доставки або упакування...' : 'Delivery or packaging notes...')}
                     value={paymentData.comment}
                     onChange={handlePaymentChange}
                     className="w-full border border-gray-300 rounded-xl p-3 text-xs text-gray-800 focus:outline-none focus:border-[#104c9a]"
@@ -573,28 +655,36 @@ export default function CheckoutModal() {
                     onChange={handlePaymentChange}
                     className="accent-[#104c9a] w-4 h-4 rounded"
                   />
-                  <span>{t('callMeBackLabel') || 'Не перетелефоновувати для підтвердження'}</span>
+                  <span>{t('callMeBackLabel') || (isUa ? 'Не перетелефоновувати для підтвердження' : 'Do not call me back to confirm')}</span>
                 </label>
 
                 {/* Order Breakdown Summary */}
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 text-xs text-gray-600 flex flex-col gap-2 mb-2">
                   <div className="flex justify-between">
-                    <span>Товарів у кошику ({cartItems.length}):</span>
+                    <span>{isUa ? `Товарів у кошику (${cartItems.length}):` : `Items in cart (${cartItems.length}):`}</span>
                     <span className="font-semibold">${subtotalPrice.toFixed(2)}</span>
                   </div>
                   {discountData.isApplied && (
                     <div className="flex justify-between text-green-700 font-semibold">
-                      <span>Знижка ({discountData.discountPercent}%):</span>
+                      <span>{isUa ? `Знижка (${discountData.discountPercent}%):` : `Discount (${discountData.discountPercent}%):`}</span>
                       <span>-${discountAmount.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span>Доставка ({deliveryData.method === 'pickup' ? 'Самовивіз' : 'Пошта'}):</span>
-                    <span className="font-semibold">{deliveryPrice === 0 ? 'Безкоштовно' : `${deliveryPrice} ₴ (~$2.00)`}</span>
+                    <span>
+                      {isUa
+                        ? `Доставка (${deliveryData.method === 'pickup' ? 'Самовивіз' : 'Пошта'}):`
+                        : `Delivery (${deliveryData.method === 'pickup' ? 'Pickup' : 'Shipping'}):`}
+                    </span>
+                    <span className="font-semibold">
+                      {deliveryPrice === 0
+                        ? (isUa ? 'Безкоштовно' : 'Free')
+                        : `${deliveryPrice} ₴ (~$2.00)`}
+                    </span>
                   </div>
                   <div className="h-[1px] bg-gray-200 my-1" />
                   <div className="flex justify-between text-sm font-bold text-[#104c9a]">
-                    <span>Разом до сплати:</span>
+                    <span>{isUa ? 'Разом до сплати:' : 'Total due:'}</span>
                     <span className="text-base font-dm">${finalPrice.toFixed(2)}</span>
                   </div>
                 </div>

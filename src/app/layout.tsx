@@ -1,17 +1,38 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import dynamic from 'next/dynamic';
 
 import StoreProvider from '@/app/StoreProvider';
 import { Toaster } from 'react-hot-toast';
-import { Inter, DM_Sans, Zen_Dots } from 'next/font/google';
 import '@/styles/globals.css';
 import { inter, dmSans, zenDots } from '@/styles/fonts';
 import { LanguageProvider } from '@/context/LanguageContext';
+import AnalyticsScripts from '@/components/analytics/AnalyticsScripts';
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://marketplace-easybuy-project-phi.vercel.app';
 
 export const metadata: Metadata = {
-  title: 'Easybuy',
-  description: 'marketplace',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'EasyBuy — Український маркетплейс крафтових брендів та товарів',
+    template: '%s | EasyBuy',
+  },
+  description:
+    'Купуйте напряму в перевірених українських брендів одягу, аксесуарів і декору в 4 кроки без обов’язкової реєстрації. Bilingual UA/EN marketplace with fast guest checkout.',
+  openGraph: {
+    type: 'website',
+    siteName: 'EasyBuy',
+    title: 'EasyBuy — Маркетплейс українських брендів і крафту',
+    description:
+      'Прямі покупки в перевірених українських брендів без обов’язкової реєстрації. Швидкий 4-кроковий чекаут.',
+    locale: 'uk_UA',
+    alternateLocale: ['en_US'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'EasyBuy — Маркетплейс українських брендів і крафту',
+    description:
+      'Купуйте напряму в перевірених українських брендів у 4 кроки без реєстрації.',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -22,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <StoreProvider>{children}</StoreProvider>
         </LanguageProvider>
         <Toaster />
+        <AnalyticsScripts />
       </body>
     </html>
   );

@@ -13,6 +13,7 @@ import LikeIcon from '@/components/icons/LikeIcon';
 import LinkIcon from '@/components/icons/LinkIcon';
 import StarRating from '@/components/star-rating/StarRating';
 import Modal from '@/components/modal/Modal';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 const mockStoreData = {
   id: 'yourfashion',
@@ -175,6 +176,10 @@ export default function StorePage() {
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!messageText.trim()) return;
+    trackEvent(ANALYTICS_EVENTS.STORE_CONTACT_CLICKED, {
+      store_id: mockStoreData.id,
+      channel: 'message_modal',
+    });
     setIsContactModalOpen(false);
     setMessageText('');
     showToast(locale === 'ua' ? 'Повідомлення надіслано продавцю!' : 'Message sent to seller!');
@@ -316,7 +321,13 @@ export default function StorePage() {
               </button>
 
               <button 
-                onClick={() => setIsContactModalOpen(true)}
+                onClick={() => {
+                  trackEvent(ANALYTICS_EVENTS.STORE_CONTACT_CLICKED, {
+                    store_id: mockStoreData.id,
+                    channel: 'header_contact_btn',
+                  });
+                  setIsContactModalOpen(true);
+                }}
                 className="flex-1 md:flex-initial bg-[#104c9a] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl hover:bg-blue-800 transition-colors shadow-sm"
               >
                 {t('contactSeller') || 'Написати продавцю'}
@@ -564,7 +575,13 @@ export default function StorePage() {
               </div>
 
               <button 
-                onClick={() => setIsContactModalOpen(true)}
+                onClick={() => {
+                  trackEvent(ANALYTICS_EVENTS.STORE_CONTACT_CLICKED, {
+                    store_id: mockStoreData.id,
+                    channel: 'about_tab_contact_btn',
+                  });
+                  setIsContactModalOpen(true);
+                }}
                 className="w-full mt-2 bg-[#104c9a] text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-800 transition-colors shadow-sm"
               >
                 {t('contactSeller') || 'Написати продавцю'}

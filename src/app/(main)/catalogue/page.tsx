@@ -19,6 +19,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { catalogData } from '@/data/catalogData';
 import { catalogTranslations } from '@/data/catalogTranslations';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 interface CatalogNode {
   id: string;
@@ -158,6 +159,45 @@ function CataloguePage({ initialCategoryId }: { initialCategoryId?: string }) {
     filters.rating !== null ||
     filters.price.min > 0 ||
     filters.price.max < 10000;
+
+  const activeFiltersCount =
+    filters.brands.length +
+    filters.sizes.length +
+    filters.colors.length +
+    filters.materials.length +
+    (filters.onlyDiscount ? 1 : 0) +
+    (filters.rating !== null ? 1 : 0) +
+    (filters.price.min > 0 || filters.price.max < 10000 ? 1 : 0);
+
+  const lastTrackedViewRef = useRef('');
+  const lastTrackedSearchRef = useRef('');
+
+  useEffect(() => {
+    if (isLoading) return;
+    const signature = `${activeCategoryId}|${activeFiltersCount}|${filteredProducts.length}|${locale}`;
+    if (lastTrackedViewRef.current !== signature) {
+      lastTrackedViewRef.current = signature;
+      trackEvent(ANALYTICS_EVENTS.CATALOGUE_VIEWED, {
+        category_id: activeCategoryId || 'all',
+        filters_count: activeFiltersCount,
+        results_count: filteredProducts.length,
+        lang: locale,
+      });
+    }
+  }, [isLoading, activeCategoryId, activeFiltersCount, filteredProducts.length, locale]);
+
+  useEffect(() => {
+    if (isLoading || !searchQuery) return;
+    const signature = `${searchQuery}|${filteredProducts.length}`;
+    if (lastTrackedSearchRef.current !== signature) {
+      lastTrackedSearchRef.current = signature;
+      trackEvent(ANALYTICS_EVENTS.SEARCH_PERFORMED, {
+        query: searchQuery,
+        results_count: filteredProducts.length,
+        is_zero_results: filteredProducts.length === 0,
+      });
+    }
+  }, [isLoading, searchQuery, filteredProducts.length]);
 
   const handleClearSearch = () => {
     const params = new URLSearchParams(searchParams?.toString() || '');

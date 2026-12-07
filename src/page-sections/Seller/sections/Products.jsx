@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch } from '@/store/hooks';
 import { logOut } from '@/store/auth/operations';
 import Image from 'next/image';
+import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 const initialProducts = [
   {
@@ -349,6 +350,7 @@ const Products = () => {
       createdAt: currentProduct.createdAt || Date.now(),
     };
 
+    const isNewProduct = !products.some((p) => p.id === prepared.id);
     setProducts((prev) => {
       const exists = prev.some((p) => p.id === prepared.id);
       if (exists) {
@@ -356,6 +358,15 @@ const Products = () => {
       }
       return [prepared, ...prev];
     });
+    if (isNewProduct) {
+      trackEvent(ANALYTICS_EVENTS.PRODUCT_PUBLISHED, {
+        store_id: 'seller_dashboard',
+        product_id: String(prepared.id),
+        category_id: prepared.category || 'unknown',
+        photos_count: Array.isArray(prepared.gallery) ? prepared.gallery.length : prepared.mainImage ? 1 : 0,
+        price: prepared.price,
+      });
+    }
     setIsEditing(false);
     setCurrentProduct(null);
     showToast(isUa ? 'Товар успішно збережено!' : 'Product saved successfully!');

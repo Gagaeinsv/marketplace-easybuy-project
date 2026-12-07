@@ -41,7 +41,7 @@ describe('Checkout Redux Slice - Structural Unit Tests', () => {
         error: '',
       },
       paymentData: {
-        method: 'card_online',
+        method: 'cash_on_delivery',
         comment: '',
         callMeBack: false,
       },
@@ -155,19 +155,27 @@ describe('Checkout Redux Slice - Structural Unit Tests', () => {
       expect(state.deliveryData.recipientName).toBe('Іван Петренко');
     });
 
-    it('should update payment data and comments', () => {
+    it('should update payment data and support Beta payment methods', () => {
       state = checkoutReducer(
         state,
         updatePaymentData({
-          method: 'card_online',
+          method: 'direct_seller_transfer',
           comment: 'Зателефонуйте перед доставкою',
           callMeBack: false,
         })
       );
 
-      expect(state.paymentData.method).toBe('card_online');
+      expect(state.paymentData.method).toBe('direct_seller_transfer');
       expect(state.paymentData.comment).toBe('Зателефонуйте перед доставкою');
       expect(state.paymentData.callMeBack).toBe(false);
+    });
+
+    it('should default payment method to cash_on_delivery for Beta mode on reset', () => {
+      state = checkoutReducer(state, updatePaymentData({ method: 'card_online' }));
+      expect(state.paymentData.method).toBe('card_online');
+
+      state = checkoutReducer(state, resetCheckout());
+      expect(state.paymentData.method).toBe('cash_on_delivery');
     });
 
     it('should reset checkout state back to initial values', () => {

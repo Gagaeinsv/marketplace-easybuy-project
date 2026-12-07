@@ -8,7 +8,7 @@ import { logOut } from '@/store/auth/operations';
 import { selectCartTotalItems } from '@/store/cart/slice';
 import { selectCompareIds } from '@/store/compare/slice';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   CatalogIcon,
@@ -31,11 +31,17 @@ import YouTubeIcon from '@/components/icons/YouTubeIcon.jsx';
 import { catalogData } from '@/data/catalogData';
 import { CategoryIcon } from '@/components/icons/CategoryIcons';
 import { catalogTranslations } from '@/data/catalogTranslations';
+import { filterVisibleCategories } from '@/utils/catalogVisibility';
 
 export default function MobileMenu({ onClose }) {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
+  const products = useSelector((state) => state.products?.items || []);
   const cartItemsCount = useSelector(selectCartTotalItems);
   const compareIds = useSelector(selectCompareIds);
+  const visibleCatalog = useMemo(
+    () => filterVisibleCategories(catalogData, products),
+    [products]
+  );
   const dispatch = useDispatch();
   const router = useRouter();
   const { t, locale, setLocale } = useLanguage();
@@ -390,7 +396,7 @@ export default function MobileMenu({ onClose }) {
 
               <ul className="flex flex-col">
                 {(!activeCatL1
-                  ? catalogData
+                  ? visibleCatalog
                   : !activeCatL2
                     ? activeCatL1.children
                     : activeCatL2.children
@@ -438,6 +444,13 @@ export default function MobileMenu({ onClose }) {
                     </li>
                   )}
               </ul>
+              {!activeCatL1 && (
+                <p className="text-xs text-gray-400 pt-4 mt-2">
+                  {isUa
+                    ? 'Нові категорії відкриваються щотижня'
+                    : 'New categories open every week'}
+                </p>
+              )}
             </div>
           )}
         </div>
