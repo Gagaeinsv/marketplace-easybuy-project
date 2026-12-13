@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { logOut } from '@/store/auth/operations';
 import { fetchUserProfile, updateUserProfile, updateUserAddress } from './operations';
 import { UserState, CustomerProfileDto, CustomerAddressDto } from './types';
 
@@ -64,6 +65,12 @@ const userSlice = createSlice({
       .addCase(updateUserAddress.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
+      })
+      .addCase(logOut.fulfilled, (state) => {
+        state.profile = null;
+        state.address = null;
+        state.isLoading = false;
+        state.error = null;
       });
   },
 });

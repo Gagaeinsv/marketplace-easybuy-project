@@ -47,6 +47,7 @@ export default function CheckoutModal() {
   const { t, locale } = useLanguage() as any;
   const isUa = locale === 'ua';
   const isStripeLiveEnabled = process.env.NEXT_PUBLIC_STRIPE_LIVE === 'true';
+  const isPromoCodesEnabled = process.env.NEXT_PUBLIC_PROMO_CODES_ENABLED === 'true';
   const hasTrackedOpenRef = useRef(false);
 
   useEffect(() => {
@@ -66,17 +67,26 @@ export default function CheckoutModal() {
   if (!isOpen) return null;
 
   // Calculate pricing
-  const discountAmount = discountData.isApplied
-    ? (subtotalPrice * discountData.discountPercent) / 100
-    : 0;
-  const deliveryPrice = deliveryData.method === 'pickup' ? 0 : 80;
+  const discountAmount =
+    isPromoCodesEnabled && discountData.isApplied
+      ? (subtotalPrice * discountData.discountPercent) / 100
+      : 0;
+  const deliveryPriceMap: Record<string, number> = {
+    pickup: 0,
+    ukrposhta_branch: 50,
+    nova_poshta_courier: 120,
+    nova_poshta_branch: 80,
+  };
+  const deliveryPrice = deliveryPriceMap[deliveryData.method] ?? 80;
   const finalPrice = Math.max(0, subtotalPrice - discountAmount + (subtotalPrice > 0 ? deliveryPrice : 0));
 
-  const steps = [
-    t('stepContacts') || 'Контакти',
-    t('stepDelivery') || 'Доставка',
-    t('stepDiscounts') || 'Знижки',
-    t('stepPayment') || 'Оплата',
+  const visibleSteps = [
+    { stepIndex: 0, label: t('stepContacts') || (isUa ? 'Контакти' : 'Contacts') },
+    { stepIndex: 1, label: t('stepDelivery') || (isUa ? 'Доставка' : 'Delivery') },
+    ...(isPromoCodesEnabled
+      ? [{ stepIndex: 2, label: t('stepDiscounts') || (isUa ? 'Знижки' : 'Discounts') }]
+      : []),
+    { stepIndex: 3, label: t('stepPayment') || (isUa ? 'Оплата' : 'Payment') },
   ];
 
   const handleContactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,6 +115,14 @@ export default function CheckoutModal() {
   };
 
   const handleNext = () => {
+    if (cartItems.length === 0) {
+      setValidationError(
+        isUa
+          ? 'Ваш кошик порожній. Додайте товари перед оформленням замовлення.'
+          : 'Your cart is empty. Please add items before placing an order.'
+      );
+      return;
+    }
     if (currentStep === 0) {
       if (!contactData.name.trim() || !contactData.phone.trim()) {
         setValidationError(locale === 'ua' ? 'Будь ласка, заповніть ім’я та номер телефону' : 'Please provide your name and phone number');
@@ -118,16 +136,24 @@ export default function CheckoutModal() {
       }
     }
     setValidationError('');
-    const stepKeys = ['contacts', 'delivery', 'discounts', 'payment'];
+    const stepKeys: Record<number, string> = {
+      0: 'contacts',
+      1: 'delivery',
+      2: 'discounts',
+      3: 'payment',
+    };
+    const activeVisibleStep = visibleSteps.find((s) => s.stepIndex === currentStep);
     trackEvent(ANALYTICS_EVENTS.CHECKOUT_STEP_COMPLETED, {
       step_number: currentStep + 1,
-      step_name: stepKeys[currentStep] || steps[currentStep],
+      step_name: stepKeys[currentStep] || activeVisibleStep?.label || String(currentStep),
       delivery_method: deliveryData.method,
-      promo_code: discountData.isApplied ? discountData.promoCode : undefined,
+      promo_code: isPromoCodesEnabled && discountData.isApplied ? discountData.promoCode : undefined,
       is_guest: !isLoggedIn,
     });
 
-    if (currentStep < 3) {
+    if (currentStep === 1 && !isPromoCodesEnabled) {
+      dispatch(setStep(3));
+    } else if (currentStep < 3) {
       dispatch(setStep(currentStep + 1));
     } else if (currentStep === 3) {
       // Complete order
@@ -199,23 +225,23 @@ export default function CheckoutModal() {
           {!orderSuccess.isSuccess && (
             <div className="px-6 py-4 bg-gray-50/70 border-b border-gray-100">
               <div className="flex justify-between items-center relative">
-                {steps.map((step, index) => (
-                  <div key={step} className="flex flex-col items-center relative z-10">
+                {visibleSteps.map((step, displayIdx) => (
+                  <div key={step.stepIndex} className="flex flex-col items-center relative z-10">
                     <button
                       onClick={() => {
-                        if (index < currentStep) dispatch(setStep(index));
+                        if (step.stepIndex < currentStep) dispatch(setStep(step.stepIndex));
                       }}
-                      disabled={index > currentStep}
+                      disabled={step.stepIndex > currentStep}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                        currentStep === index 
+                        currentStep === step.stepIndex 
                           ? 'bg-[#104c9a] text-white border-[#104c9a] shadow-sm ring-2 ring-blue-100' 
-                          : currentStep > index 
+                          : currentStep > step.stepIndex 
                             ? 'bg-white text-[#104c9a] border-[#104c9a] cursor-pointer'
                             : 'bg-gray-200 text-gray-400 border-transparent cursor-not-allowed'
                       }`}
                     >
-                      <span>{index + 1}.</span>
-                      <span className="hidden sm:inline">{step}</span>
+                      <span>{displayIdx + 1}.</span>
+                      <span className="hidden sm:inline">{step.label}</span>
                     </button>
                   </div>
                 ))}
@@ -482,7 +508,7 @@ export default function CheckoutModal() {
             )}
 
             {/* STEP 2: DISCOUNTS & PROMO CODES */}
-            {currentStep === 2 && !orderSuccess.isSuccess && (
+            {isPromoCodesEnabled && currentStep === 2 && !orderSuccess.isSuccess && (
               <div className="flex flex-col animate-fadeIn">
                 <h3 className="text-sm font-bold text-[#104c9a] uppercase tracking-wider mb-2">
                   {t('promoCodeTitle') || 'Промокод або сертифікат'}
@@ -497,7 +523,7 @@ export default function CheckoutModal() {
                     type="text" 
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder={t('promoCodePlaceholder') || 'Введіть промокод (напр. EASYBUY10)'}
+                    placeholder={t('promoCodePlaceholder') || (isUa ? 'Введіть промокод' : 'Enter promo code')}
                     className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm uppercase placeholder:normal-case font-mono focus:outline-none focus:border-[#104c9a]"
                   />
                   <button 
@@ -526,28 +552,9 @@ export default function CheckoutModal() {
 
                 {discountData.error && (
                   <div className="text-red-500 text-xs font-semibold mb-4 bg-red-50 p-2.5 rounded-lg border border-red-100">
-                    {t('promoInvalid') || 'Недійсний промокод. Спробуйте EASYBUY10 або SALE20'}
+                    {t('promoInvalid') || (isUa ? 'Недійсний або неактивний промокод' : 'Invalid or inactive promo code')}
                   </div>
                 )}
-
-                {/* Promo hints */}
-                <div className="bg-amber-50/70 border border-amber-200/60 rounded-xl p-4 mt-2">
-                  <div className="text-xs font-bold text-amber-900 mb-1">🎁 Доступні промокоди для тесту:</div>
-                  <div className="flex gap-2 mt-2">
-                    <span 
-                      onClick={() => { setPromoInput('EASYBUY10'); dispatch(applyPromoCode('EASYBUY10')); }}
-                      className="bg-white border border-amber-300 text-amber-800 text-xs font-mono font-bold px-2.5 py-1 rounded-md cursor-pointer hover:bg-amber-100"
-                    >
-                      EASYBUY10 (-10%)
-                    </span>
-                    <span 
-                      onClick={() => { setPromoInput('SALE20'); dispatch(applyPromoCode('SALE20')); }}
-                      className="bg-white border border-amber-300 text-amber-800 text-xs font-mono font-bold px-2.5 py-1 rounded-md cursor-pointer hover:bg-amber-100"
-                    >
-                      SALE20 (-20%)
-                    </span>
-                  </div>
-                </div>
               </div>
             )}
 
@@ -662,12 +669,12 @@ export default function CheckoutModal() {
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 text-xs text-gray-600 flex flex-col gap-2 mb-2">
                   <div className="flex justify-between">
                     <span>{isUa ? `Товарів у кошику (${cartItems.length}):` : `Items in cart (${cartItems.length}):`}</span>
-                    <span className="font-semibold">${subtotalPrice.toFixed(2)}</span>
+                    <span className="font-semibold">{subtotalPrice.toFixed(0)} ₴</span>
                   </div>
-                  {discountData.isApplied && (
+                  {isPromoCodesEnabled && discountData.isApplied && (
                     <div className="flex justify-between text-green-700 font-semibold">
                       <span>{isUa ? `Знижка (${discountData.discountPercent}%):` : `Discount (${discountData.discountPercent}%):`}</span>
-                      <span>-${discountAmount.toFixed(2)}</span>
+                      <span>-{discountAmount.toFixed(0)} ₴</span>
                     </div>
                   )}
                   <div className="flex justify-between">
@@ -679,15 +686,21 @@ export default function CheckoutModal() {
                     <span className="font-semibold">
                       {deliveryPrice === 0
                         ? (isUa ? 'Безкоштовно' : 'Free')
-                        : `${deliveryPrice} ₴ (~$2.00)`}
+                        : `${deliveryPrice} ₴`}
                     </span>
                   </div>
                   <div className="h-[1px] bg-gray-200 my-1" />
                   <div className="flex justify-between text-sm font-bold text-[#104c9a]">
                     <span>{isUa ? 'Разом до сплати:' : 'Total due:'}</span>
-                    <span className="text-base font-dm">${finalPrice.toFixed(2)}</span>
+                    <span className="text-base font-dm">{finalPrice.toFixed(0)} ₴</span>
                   </div>
                 </div>
+
+                {validationError && (
+                  <div className="text-red-500 text-xs font-semibold mt-3 bg-red-50 p-2.5 rounded-lg border border-red-100">
+                    {validationError}
+                  </div>
+                )}
               </div>
             )}
 
@@ -731,7 +744,13 @@ export default function CheckoutModal() {
                 <button 
                   type="button"
                   className="px-5 py-3 border border-gray-300 bg-white text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors"
-                  onClick={() => dispatch(setStep(currentStep - 1))}
+                  onClick={() => {
+                    if (currentStep === 3 && !isPromoCodesEnabled) {
+                      dispatch(setStep(1));
+                    } else {
+                      dispatch(setStep(currentStep - 1));
+                    }
+                  }}
                 >
                   {t('prevStep') || 'Назад'}
                 </button>
@@ -747,7 +766,8 @@ export default function CheckoutModal() {
 
               <button 
                 type="button"
-                className="flex-1 bg-[#ff7400] text-white font-bold text-xs sm:text-sm py-3 rounded-xl hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-2"
+                disabled={currentStep === 3 && cartItems.length === 0}
+                className="flex-1 bg-[#ff7400] text-white font-bold text-xs sm:text-sm py-3 rounded-xl hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 onClick={handleNext}
               >
                 <span>{currentStep === 3 ? (t('placeOrder') || 'Оформити замовлення') : (t('nextStep') || 'Далі')}</span>

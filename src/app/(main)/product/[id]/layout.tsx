@@ -41,7 +41,7 @@ export async function generateMetadata({
     typeof product?.price === 'number'
       ? `${product.price} ₴`
       : typeof fallbackMock?.price === 'number'
-        ? `$${fallbackMock.price}`
+        ? `${fallbackMock.price} ₴`
         : '';
   const description =
     product?.description?.trim() ||

@@ -268,7 +268,7 @@ const Cart = () => {
                       </button>
                     </div>
 
-                    <span className="font-bold text-blue-900 text-lg">₴{item.price}</span>
+                    <span className="font-bold text-blue-900 text-lg">{Number(item.price || 0).toFixed(0)} ₴</span>
                   </div>
                 </div>
               </div>
@@ -284,17 +284,17 @@ const Cart = () => {
             <div className="hidden md:flex flex-col gap-4 mb-6">
               <div className="flex justify-between text-sm">
                 <span className="text-blue-500">{t('subtotal')}</span>
-                <span className="font-semibold text-blue-900">${subtotal.toFixed(2)}</span>
+                <span className="font-semibold text-blue-900">{subtotal.toFixed(0)} ₴</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-blue-500">{t('discount')}</span>
-                <span className="font-semibold text-blue-900">${discount.toFixed(2)}</span>
+                <span className="font-semibold text-blue-900">{discount.toFixed(0)} ₴</span>
               </div>
             </div>
 
             <div className="flex justify-between items-center mb-6">
               <span className="font-bold text-blue-900">{t('total')}</span>
-              <span className="font-bold text-blue-900 text-xl">${total.toFixed(2)}</span>
+              <span className="font-bold text-blue-900 text-xl">{total.toFixed(0)} ₴</span>
             </div>
 
             <button

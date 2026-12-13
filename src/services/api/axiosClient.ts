@@ -17,4 +17,22 @@ export const clearAuthHeader = () => {
   delete axios.defaults.headers.common.Authorization;
 };
 
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const requestUrl = String(error?.config?.url || '');
+
+    if (status === 401 && !requestUrl.includes('v1/auth/')) {
+      clearAuthHeader();
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('accessToken');
+        window.dispatchEvent(new CustomEvent('easybuy:unauthorized'));
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default axios;

@@ -83,7 +83,7 @@ const defaultSavedSearches: SavedSearchItem[] = [
     titleUa: 'Жіночий одяг / Верхній одяг / Куртки',
     breadcrumbsEn: ['Clothes for Women', 'Outerwear', 'Jackets'],
     breadcrumbsUa: ['Жіночий одяг', 'Верхній одяг', 'Куртки'],
-    chipsEn: ['Price: $20–$100', 'Size: S, M', 'Brand: PUMA, ZARA'],
+    chipsEn: ['Price: 800–4000 ₴', 'Size: S, M', 'Brand: PUMA, ZARA'],
     chipsUa: ['Ціна: 800–4000 ₴', 'Розмір: S, M', 'Бренд: PUMA, ZARA'],
     emailNotifications: true,
     newMatchesCount: 14,
@@ -96,7 +96,7 @@ const defaultSavedSearches: SavedSearchItem[] = [
     titleUa: 'Зимові шкіряні черевики • Розмір 38–39',
     breadcrumbsEn: ['Shoes', "Women's Shoes", 'Winter Boots'],
     breadcrumbsUa: ['Взуття', 'Жіноче взуття', 'Зимові черевики'],
-    chipsEn: ['Price: $50–$160', 'Size: 38, 39', 'Material: Genuine Leather'],
+    chipsEn: ['Price: 2000–6500 ₴', 'Size: 38, 39', 'Material: Genuine Leather'],
     chipsUa: ['Ціна: 2000–6500 ₴', 'Розмір: 38, 39', 'Матеріал: Натуральна шкіра'],
     emailNotifications: true,
     newMatchesCount: 6,
@@ -109,7 +109,7 @@ const defaultSavedSearches: SavedSearchItem[] = [
     titleUa: 'Оверсайз трикотаж та кардигани',
     breadcrumbsEn: ['Clothes for Women', 'Knitwear', 'Cardigans'],
     breadcrumbsUa: ['Жіночий одяг', 'Трикотаж', 'Кардигани'],
-    chipsEn: ['Price: $25–$85', 'Size: Oversize', 'Color: Beige, Black'],
+    chipsEn: ['Price: 1000–3500 ₴', 'Size: Oversize', 'Color: Beige, Black'],
     chipsUa: ['Ціна: 1000–3500 ₴', 'Розмір: Oversize', 'Колір: Бежевий, Чорний'],
     emailNotifications: false,
     newMatchesCount: 9,
@@ -547,7 +547,7 @@ export default function FavoritesPage() {
     const chipsEn: string[] = [];
     const chipsUa: string[] = [];
     if (newSearchPriceMin || newSearchPriceMax) {
-      chipsEn.push(`Price: $${newSearchPriceMin || '0'}–$${newSearchPriceMax || '500'}`);
+      chipsEn.push(`Price: ${newSearchPriceMin || '0'}–${newSearchPriceMax || '5000'} ₴`);
       chipsUa.push(`Ціна: ${newSearchPriceMin || '0'}–${newSearchPriceMax || '5000'} ₴`);
     }
     if (newSearchSizes.trim()) {

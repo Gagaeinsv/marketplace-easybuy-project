@@ -1179,18 +1179,19 @@ export const LanguageProvider = ({ children }) => {
 
   useEffect(() => {
     const savedLocale = localStorage.getItem('locale');
-    if (savedLocale === 'ua' || savedLocale === 'en') {
-      setLocale(savedLocale);
-    } else {
-      setLocale('ua');
-      localStorage.setItem('locale', 'ua');
-    }
+    const resolvedLocale =
+      savedLocale === 'ua' || savedLocale === 'en' ? savedLocale : 'ua';
+
+    setLocale(resolvedLocale);
+    localStorage.setItem('locale', resolvedLocale);
+    document.documentElement.lang = resolvedLocale === 'ua' ? 'uk' : 'en';
   }, []);
 
   const changeLocale = (newLocale) => {
     if (newLocale === 'ua' || newLocale === 'en') {
       setLocale(newLocale);
       localStorage.setItem('locale', newLocale);
+      document.documentElement.lang = newLocale === 'ua' ? 'uk' : 'en';
     }
   };
 

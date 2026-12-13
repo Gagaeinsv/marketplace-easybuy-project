@@ -253,7 +253,7 @@ const Message = () => {
             </div>
             <div className="flex flex-col md:items-end">
                <span className="text-[10px] text-gray-400">{activeChat.product.date}</span>
-               <span className="text-sm font-bold text-gray-900">Total: US ${activeChat.product.price}</span>
+               <span className="text-sm font-bold text-gray-900">{t('totalLabel') || 'Разом'}: {activeChat.product.price} ₴</span>
             </div>
           </div>
 

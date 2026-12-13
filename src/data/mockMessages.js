@@ -11,7 +11,7 @@ export const mockMessages = [
       name: "Pink women's socks",
       id: '22910',
       date: 'February 24, 2023',
-      price: 1.99,
+      price: 150,
       image: '/img/card-img.png', // Temporary placeholder
     },
     messages: [
@@ -41,7 +41,7 @@ export const mockMessages = [
       name: "Black t-shirt",
       id: '22911',
       date: 'October 10, 2023',
-      price: 15.99,
+      price: 650,
       image: '/img/card-img.png',
     },
     messages: [
@@ -65,7 +65,7 @@ export const mockMessages = [
       name: "Perfume 50ml",
       id: '22912',
       date: 'October 12, 2023',
-      price: 120.00,
+      price: 3200,
       image: '/img/card-img.png',
     },
     messages: [

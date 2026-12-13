@@ -2,23 +2,42 @@ import FacebookIcon from '../icons/FacebookIcon.jsx';
 import InstagramIcon from '../icons/InstagramIcon.jsx';
 import TelegramIcon from '../icons/TelegramIcon.jsx';
 import YouTubeIcon from '../icons/YouTubeIcon.jsx';
-import Link from 'next/link.js';
 
 const SocialList = () => {
   return (
     <div className="flex justify-around items-center gap-x-17">
-      <Link href="!#">
+      <a
+        href="https://facebook.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+      >
         <FacebookIcon />
-      </Link>
-      <Link href="!#">
+      </a>
+      <a
+        href="https://instagram.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+      >
         <InstagramIcon />
-      </Link>
-      <Link href="!#">
+      </a>
+      <a
+        href="https://t.me"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Telegram"
+      >
         <TelegramIcon />
-      </Link>
-      <Link href="!#">
+      </a>
+      <a
+        href="https://youtube.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="YouTube"
+      >
         <YouTubeIcon />
-      </Link>
+      </a>
     </div>
   );
 };

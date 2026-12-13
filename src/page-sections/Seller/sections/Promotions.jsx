@@ -20,7 +20,7 @@ const participatingCatalog = [
     nameUa: 'Nike Air Max Plus Triple Black',
     nameEn: 'Nike Air Max Plus Triple Black',
     category: 'Взуття',
-    price: 82,
+    price: 3290,
     rating: 4.9,
     image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=80',
   },
@@ -29,7 +29,7 @@ const participatingCatalog = [
     nameUa: 'Jordan Light Grey Sneaker Classic',
     nameEn: 'Jordan Light Grey Sneaker Classic',
     category: 'Взуття',
-    price: 110,
+    price: 4400,
     rating: 4.8,
     image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500&auto=format&fit=crop&q=80',
   },
@@ -38,7 +38,7 @@ const participatingCatalog = [
     nameUa: 'Тепла зимова парка з хутряним капюшоном',
     nameEn: 'Warm Winter Parka with Fur Hood',
     category: 'Верхній одяг',
-    price: 145,
+    price: 5800,
     rating: 4.9,
     image: 'https://images.unsplash.com/photo-1544923246-77307dd654cb?w=500&auto=format&fit=crop&q=80',
   },
@@ -47,7 +47,7 @@ const participatingCatalog = [
     nameUa: 'Сукня міді з натурального шовку',
     nameEn: 'Natural Silk Midi Dress',
     category: 'Сукні',
-    price: 78,
+    price: 3100,
     rating: 5.0,
     image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500&auto=format&fit=crop&q=80',
   },
@@ -56,7 +56,7 @@ const participatingCatalog = [
     nameUa: 'В’язаний кардиган вільного крою',
     nameEn: 'Relaxed Fit Knitted Cardigan',
     category: 'Одяг',
-    price: 64,
+    price: 2450,
     rating: 4.7,
     image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=500&auto=format&fit=crop&q=80',
   },
@@ -65,7 +65,7 @@ const participatingCatalog = [
     nameUa: 'Nike Dunk Low Retro White Black',
     nameEn: 'Nike Dunk Low Retro White Black',
     category: 'Взуття',
-    price: 95,
+    price: 3800,
     rating: 4.8,
     image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=500&auto=format&fit=crop&q=80',
   },
@@ -459,11 +459,11 @@ const Promotions = () => {
                           </h4>
                           <div className="flex items-baseline gap-2 pt-1">
                             <span className="text-lg font-extrabold text-[#104c9a]">
-                              ${discountedPrice}
+                              {discountedPrice} ₴
                             </span>
                             {showOldPrice ? (
                               <span className="text-xs font-bold text-gray-400 line-through">
-                                ${item.price}
+                                {item.price} ₴
                               </span>
                             ) : (
                               <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">

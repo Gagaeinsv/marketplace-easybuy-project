@@ -2,8 +2,8 @@ export const mockProducts = [
   {
     id: 'w1',
     title: "Men's spring/autumn 4-zip tracksuit with zipped jacket, black",
-    price: 67.00,
-    oldPrice: 80.00,
+    price: 1850,
+    oldPrice: 2200,
     brand: "A New Day",
     isOnSale: true,
     rating: 4,
@@ -14,8 +14,8 @@ export const mockProducts = [
   {
     id: 'w2',
     title: "Set of men's T-shirts COTTON BASIC black 2 pcs",
-    price: 15.00,
-    oldPrice: 30.00,
+    price: 650,
+    oldPrice: 850,
     brand: "Stuff",
     isOnSale: true,
     rating: 4.5,
@@ -26,8 +26,8 @@ export const mockProducts = [
   {
     id: 'w3',
     title: "Women's summer maxi dress SAFARI red",
-    price: 150.00,
-    oldPrice: 183.00,
+    price: 2450,
+    oldPrice: 2950,
     brand: "H&M",
     isOnSale: true,
     rating: 5,

@@ -7,6 +7,7 @@ import checkoutReducer, {
   updateDeliveryData,
   updatePaymentData,
   applyPromoCode,
+  setPromoCodeResult,
   removePromoCode,
   completeOrder,
   resetCheckout,
@@ -80,36 +81,71 @@ describe('Checkout Redux Slice - Structural Unit Tests', () => {
     });
   });
 
-  // 2. BRANCH & CONDITION COVERAGE: Promo Code Validation
-  describe('Promo Code Calculation (Branch & Condition Coverage)', () => {
-    it('Branch 1: should apply 10% discount for EASYBUY10, SALE10 or PROMO10', () => {
+  // 2. BRANCH & CONDITION COVERAGE: Promo Code Security & Server-Validated Results
+  describe('Promo Code Security & Server Validation (Branch & Condition Coverage)', () => {
+    it('Branch 1: should never grant client-side discounts for previously hardcoded promo codes', () => {
       state = checkoutReducer(state, applyPromoCode('EASYBUY10'));
-      expect(state.discountData.discountPercent).toBe(10);
-      expect(state.discountData.isApplied).toBe(true);
-      expect(state.discountData.error).toBe('');
-
-      state = checkoutReducer(state, applyPromoCode('sale10'));
-      expect(state.discountData.discountPercent).toBe(10);
-      expect(state.discountData.isApplied).toBe(true);
-    });
-
-    it('Branch 2: should apply 20% discount for EASYBUY20 or SALE20', () => {
-      state = checkoutReducer(state, applyPromoCode('SALE20'));
-      expect(state.discountData.discountPercent).toBe(20);
-      expect(state.discountData.isApplied).toBe(true);
-      expect(state.discountData.error).toBe('');
-    });
-
-    it('Branch 3: should reject invalid promo code and set error message', () => {
-      state = checkoutReducer(state, applyPromoCode('INVALID_CODE_999'));
       expect(state.discountData.discountPercent).toBe(0);
       expect(state.discountData.isApplied).toBe(false);
-      expect(state.discountData.error).toBe('Invalid promo code');
+      expect(state.discountData.error).toBe('Promo codes require server validation');
+
+      state = checkoutReducer(state, applyPromoCode('SALE20'));
+      expect(state.discountData.discountPercent).toBe(0);
+      expect(state.discountData.isApplied).toBe(false);
+      expect(state.discountData.error).toBe('Promo codes require server validation');
+    });
+
+    it('Branch 2: should apply server-validated discount and clamp out-of-range percentages', () => {
+      state = checkoutReducer(
+        state,
+        setPromoCodeResult({
+          promoCode: 'vip15',
+          discountPercent: 15,
+          isApplied: true,
+        })
+      );
+      expect(state.discountData.promoCode).toBe('VIP15');
+      expect(state.discountData.discountPercent).toBe(15);
+      expect(state.discountData.isApplied).toBe(true);
+      expect(state.discountData.error).toBe('');
+
+      state = checkoutReducer(
+        state,
+        setPromoCodeResult({
+          promoCode: 'MAX999',
+          discountPercent: 250,
+          isApplied: true,
+        })
+      );
+      expect(state.discountData.discountPercent).toBe(100);
+      expect(state.discountData.isApplied).toBe(true);
+    });
+
+    it('Branch 3: should reject invalid or negative server promo responses cleanly', () => {
+      state = checkoutReducer(
+        state,
+        setPromoCodeResult({
+          promoCode: 'EXPIRED',
+          discountPercent: -10,
+          isApplied: false,
+          error: 'Promo code expired',
+        })
+      );
+      expect(state.discountData.discountPercent).toBe(0);
+      expect(state.discountData.isApplied).toBe(false);
+      expect(state.discountData.error).toBe('Promo code expired');
     });
 
     it('should remove promo code and reset discount state', () => {
-      state = checkoutReducer(state, applyPromoCode('EASYBUY20'));
-      expect(state.discountData.discountPercent).toBe(20);
+      state = checkoutReducer(
+        state,
+        setPromoCodeResult({
+          promoCode: 'WELCOME10',
+          discountPercent: 10,
+          isApplied: true,
+        })
+      );
+      expect(state.discountData.discountPercent).toBe(10);
 
       state = checkoutReducer(state, removePromoCode());
       expect(state.discountData.promoCode).toBe('');

@@ -24,14 +24,14 @@ const content = {
         paragraphs: [
           '1.1. This User Agreement (hereinafter referred to as the "Agreement") is a public offer and a legally binding contract between the EasyBuy marketplace administration (hereinafter referred to as the "Platform") and any individual or legal entity using the website and its services (hereinafter referred to as the "User").',
           '1.2. By registering an account, browsing the catalogue, placing an order, or listing products on EasyBuy, you confirm your full and unconditional acceptance of the terms of this Agreement.',
-          '1.3. The Platform provides an online marketplace connecting independent Sellers and Buyers in compliance with the applicable laws of Ukraine, including the Civil Code of Ukraine, the Law of Ukraine "On Electronic Commerce", and the Law of Ukraine "On Consumer Protection".',
+          '1.3. The Platform operates in a non-commercial Public Beta (0% platform commission) regime connecting independent Sellers and Buyers in compliance with the applicable laws of Ukraine, including the Civil Code of Ukraine, the Law of Ukraine "On Electronic Commerce", and the Law of Ukraine "On Consumer Protection". During Public Beta, the Platform does not charge or hold user funds online.',
         ],
       },
       {
         id: 'registration-and-account',
         title: '2. Registration and Account',
         paragraphs: [
-          '2.1. To access full marketplace functionality, including order placement, wishlist management, messaging, and Seller dashboard tools, the User must complete the registration procedure and provide accurate, current, and complete information.',
+          '2.1. Visitors may browse the catalogue, compare items, and place orders via Guest Checkout without mandatory registration. Registration is optional and unlocks personal order history, saved wishlists, messaging, and Seller dashboard tools when accurate, current information is provided.',
           '2.2. Users must be at least 18 years old or have full civil legal capacity to enter into binding transactions.',
         ],
         bullets: [
@@ -75,9 +75,9 @@ const content = {
         id: 'payments-and-refunds',
         title: '6. Payments and Refunds',
         paragraphs: [
-          '6.1. Prices on the Platform are displayed in Ukrainian Hryvnia (UAH) or other supported currencies as indicated at checkout and include applicable taxes unless stated otherwise by the Seller.',
-          '6.2. Buyers may pay for orders using supported online payment methods (Visa, Mastercard, Apple Pay, Google Pay) or cash on delivery where offered by the Seller and delivery carrier.',
-          '6.3. Refunds for returned or cancelled orders are processed in accordance with the Product Return Policy and applicable consumer protection legislation, typically within 3 to 7 business days after return confirmation.',
+          '6.1. Prices on the Platform are displayed in Ukrainian Hryvnia (UAH, ₴) as indicated at checkout and include applicable taxes unless stated otherwise by the Seller.',
+          '6.2. During Public Beta (0% platform commission), EasyBuy does not charge cards or hold funds online. Payment occurs on delivery (cash on delivery) or directly with the Seller after order confirmation.',
+          '6.3. Refunds, exchanges, or cancellations for orders settled directly with the Seller or upon delivery are handled by the respective Seller in accordance with the Product Return Policy and applicable consumer protection legislation.',
         ],
       },
       {
@@ -138,14 +138,14 @@ const content = {
         paragraphs: [
           '1.1. Ця Угода користувача (далі — «Угода») є публічною офертою та юридично зобов’язуючим договором між адміністрацією маркетплейсу EasyBuy (далі — «Платформа») та будь-якою фізичною або юридичною особою, яка використовує вебсайт і його сервіси (далі — «Користувач»).',
           '1.2. Реєструючи обліковий запис, переглядаючи каталог, оформлюючи замовлення або розміщуючи товари на EasyBuy, ви підтверджуєте повну та безумовну згоду з умовами цієї Угоди.',
-          '1.3. Платформа функціонує як онлайн-маркетплейс, що об’єднує незалежних Продавців і Покупців відповідно до чинного законодавства України, зокрема Цивільного кодексу України, Закону України «Про електронну комерцію» та Закону України «Про захист прав споживачів».',
+          '1.3. Платформа функціонує в некомерційному тестовому режимі Public Beta (0% комісії платформи), об’єднуючи незалежних Продавців і Покупців відповідно до чинного законодавства України, зокрема Цивільного кодексу України, Закону України «Про електронну комерцію» та Закону України «Про захист прав споживачів». На етапі Public Beta Платформа не списує та не утримує кошти користувачів онлайн.',
         ],
       },
       {
         id: 'registration-and-account',
         title: '2. Реєстрація та обліковий запис',
         paragraphs: [
-          '2.1. Для отримання доступу до повного функціоналу маркетплейсу, включаючи оформлення замовлень, список бажань, повідомлення та кабінет Продавця, Користувач повинен пройти реєстрацію та надати достовірні й актуальні дані.',
+          '2.1. Відвідувачі можуть вільно переглядати каталог, порівнювати товари та оформлювати замовлення через швидкий гостьовий чекаут (Guest Checkout) без обов’язкової реєстрації. Реєстрація є добровільною та відкриває доступ до історії замовлень, списку бажань, чатів і кабінету Продавця за умови надання достовірних даних.',
           '2.2. Користувач підтверджує, що досяг 18-річного віку та має повну цивільну дієздатність для укладення правочинів.',
         ],
         bullets: [
@@ -189,9 +189,9 @@ const content = {
         id: 'payments-and-refunds',
         title: '6. Оплата та повернення коштів',
         paragraphs: [
-          '6.1. Ціни на Платформі вказуються в українських гривнях (UAH) або іншій підтримуваній валюті, зазначеній під час оформлення замовлення.',
-          '6.2. Покупці можуть оплачувати замовлення онлайн (Visa, Mastercard, Apple Pay, Google Pay) або при отриманні (післяплата), якщо такий спосіб підтримується Продавцем і перевізником.',
-          '6.3. Повернення коштів за повернуті або скасовані замовлення здійснюється відповідно до правил повернення товарів та законодавства України, зазвичай протягом 3–7 робочих днів після підтвердження повернення.',
+          '6.1. Ціни на Платформі вказуються в українських гривнях (UAH, ₴) відповідно до інформації під час оформлення замовлення.',
+          '6.2. У тестовому режимі Public Beta (0% комісії платформи) EasyBuy не списує та не утримує кошти онлайн: оплата відбувається при отриманні (післяплата) або напряму Продавцю після підтвердження замовлення.',
+          '6.3. Повернення або скасування замовлень, оплачених при отриманні чи напряму Продавцю, здійснюється безпосередньо Продавцем відповідно до правил повернення товарів та законодавства України.',
         ],
       },
       {

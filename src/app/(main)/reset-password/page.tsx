@@ -81,13 +81,20 @@ function ResetPasswordForm() {
         isEn ? 'Password successfully changed!' : 'Пароль успішно змінено!'
       );
       setStep('success');
-    } catch {
-      // Graceful fallback when resetting via recovery link/code without active auth session
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      toast.success(
-        isEn ? 'Password successfully changed!' : 'Пароль успішно змінено!'
+    } catch (err: unknown) {
+      const apiMessage =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof (err as { response?: { data?: { message?: unknown } } }).response?.data?.message === 'string'
+          ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+          : undefined;
+      toast.error(
+        apiMessage ||
+          (isEn
+            ? 'Invalid or expired recovery code. Please try again.'
+            : 'Невірний або прострочений код відновлення. Спробуйте ще раз.')
       );
-      setStep('success');
     } finally {
       setIsLoading(false);
       actions.setSubmitting(false);

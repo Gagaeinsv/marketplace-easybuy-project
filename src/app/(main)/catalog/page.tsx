@@ -1,5 +1,5 @@
-import CataloguePageWrapper from '@/app/(main)/catalogue/page';
+import { redirect } from 'next/navigation';
 
 export default function CatalogAliasPage() {
-  return <CataloguePageWrapper />;
+  redirect('/catalogue');
 }

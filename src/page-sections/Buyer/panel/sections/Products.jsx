@@ -28,8 +28,8 @@ const SAMPLE_COMPARE_PRODUCTS = [
       'Lightweight breathable cotton-blend tracksuit with four zippered pockets, ribbed cuffs, and comfortable everyday fit.',
     descriptionUa:
       'Легкий дихаючий спортивний костюм із бавовняної суміші з чотирма кишенями на блискавці та зручною посадкою.',
-    price: 67,
-    oldPrice: 80,
+    price: 1850,
+    oldPrice: 2200,
     rating: 4,
     reviewsCount: 15,
     image: '/img/1.jpg',
@@ -44,8 +44,8 @@ const SAMPLE_COMPARE_PRODUCTS = [
       '100% combed cotton crew-neck T-shirts in a convenient 2-pack. Soft breathable jersey fabric that keeps its shape after washing.',
     descriptionUa:
       "Базові футболки зі 100% гребінної бавовни в наборі з 2 штук. М'який дихаючий трикотаж, що тримає форму після прання.",
-    price: 15,
-    oldPrice: 30,
+    price: 650,
+    oldPrice: 850,
     rating: 4.5,
     reviewsCount: 32,
     image: '/img/2.jpg',
@@ -60,8 +60,8 @@ const SAMPLE_COMPARE_PRODUCTS = [
       'Flowing summer maxi dress with adjustable waist tie and airy viscose fabric, ideal for warm weather and evening walks.',
     descriptionUa:
       'Легка літня максі-сукня з поясом на талії з дихаючої віскози для теплої погоди та вечірніх прогулянок.',
-    price: 150,
-    oldPrice: 183,
+    price: 2450,
+    oldPrice: 2950,
     rating: 5,
     reviewsCount: 8,
     image: '/img/3.jpg',
@@ -336,11 +336,11 @@ const Products = () => {
 
                   <div className="flex items-baseline gap-2.5 mt-0.5">
                     <span className="text-[24px] font-bold text-[#104c9a]">
-                      ${formatPrice(product.price)}
+                      {formatPrice(product.price)} ₴
                     </span>
                     {product.oldPrice && product.oldPrice > product.price && (
                       <span className="text-sm text-[#787e86] line-through">
-                        ${formatPrice(product.oldPrice)}
+                        {formatPrice(product.oldPrice)} ₴
                       </span>
                     )}
                   </div>

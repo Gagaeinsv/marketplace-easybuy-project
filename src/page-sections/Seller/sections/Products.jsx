@@ -13,8 +13,8 @@ const initialProducts = [
     name: 'Nike Air Max Plus Triple Black',
     code: '34432',
     category: 'Взуття',
-    price: 82,
-    oldPrice: 110,
+    price: 3290,
+    oldPrice: 4400,
     stock: 10,
     options: '5 опцій',
     status: 'Available to order',
@@ -38,8 +38,8 @@ const initialProducts = [
     name: 'Nike Dunk Low Retro White Black',
     code: '8701',
     category: 'Взуття',
-    price: 95,
-    oldPrice: 120,
+    price: 3800,
+    oldPrice: 4800,
     stock: 0,
     options: '-',
     status: 'Out of stock',
@@ -62,8 +62,8 @@ const initialProducts = [
     name: 'Jordan Light Grey Sneaker Classic',
     code: '664',
     category: 'Взуття',
-    price: 110,
-    oldPrice: 135,
+    price: 4400,
+    oldPrice: 5400,
     stock: 8,
     options: '3 опції',
     status: 'Available to order',
@@ -86,8 +86,8 @@ const initialProducts = [
     name: 'Тепла зимова парка з хутряним капюшоном',
     code: '8900',
     category: 'Верхній одяг',
-    price: 145,
-    oldPrice: 185,
+    price: 5800,
+    oldPrice: 7400,
     stock: 12,
     options: '4 опції',
     status: 'Available to order',
@@ -110,8 +110,8 @@ const initialProducts = [
     name: 'Сукня міді з натурального шовку',
     code: '04984',
     category: 'Сукні',
-    price: 78,
-    oldPrice: 98,
+    price: 3100,
+    oldPrice: 3900,
     stock: 3,
     options: '2 опції',
     status: 'Available to order',
@@ -621,16 +621,16 @@ const Products = () => {
                 {/* Price & Old Price */}
                 <div className="flex items-baseline gap-3 mb-5 pb-4 border-b border-gray-100">
                   <span className="text-3xl font-extrabold text-[#104c9a]">
-                    ${previewPriceNum}
+                    {previewPriceNum} ₴
                   </span>
                   {hasPreviewDiscount && (
                     <span className="text-lg font-bold text-gray-400 line-through">
-                      ${previewOldPriceNum}
+                      {previewOldPriceNum} ₴
                     </span>
                   )}
                   {hasPreviewDiscount && (
                     <span className="text-xs font-bold text-[#ff7400] bg-orange-50 px-2.5 py-1 rounded-lg">
-                      {isUa ? `Економія $${previewOldPriceNum - previewPriceNum}` : `Save $${previewOldPriceNum - previewPriceNum}`}
+                      {isUa ? `Економія ${previewOldPriceNum - previewPriceNum} ₴` : `Save ${previewOldPriceNum - previewPriceNum} ₴`}
                     </span>
                   )}
                 </div>
@@ -900,7 +900,7 @@ const Products = () => {
               {/* Price Range (From / To) */}
               <div className="flex flex-col gap-2">
                 <span className="font-extrabold text-[#104c9a] uppercase tracking-wider">
-                  {isUa ? 'Діапазон цін ($)' : 'Price Range ($)'}
+                  {isUa ? 'Діапазон цін (₴)' : 'Price Range (₴)'}
                 </span>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="flex flex-col gap-1 font-bold text-gray-600">
@@ -921,7 +921,7 @@ const Products = () => {
                       min="0"
                       value={draftFilters.priceTo}
                       onChange={(e) => setDraftFilters({ ...draftFilters, priceTo: e.target.value })}
-                      placeholder="500"
+                      placeholder="5000"
                       className="px-3 py-2 border border-gray-200 rounded-xl outline-none focus:border-[#104c9a] text-gray-800 font-semibold"
                     />
                   </label>
@@ -1191,7 +1191,7 @@ const Products = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <label className="flex flex-col gap-1 text-xs font-bold text-gray-700">
-                    {t('price') || (isUa ? 'Ціна ($)' : 'Price ($)')} <span className="text-red-500">*</span>
+                    {t('price') || (isUa ? 'Ціна (₴)' : 'Price (₴)')} <span className="text-red-500">*</span>
                     <input
                       type="number"
                       value={currentProduct.price}
@@ -1203,7 +1203,7 @@ const Products = () => {
                   </label>
 
                   <label className="flex flex-col gap-1 text-xs font-bold text-gray-700">
-                    {isUa ? 'Стара ціна ($)' : 'Old Price ($)'}
+                    {isUa ? 'Стара ціна (₴)' : 'Old Price (₴)'}
                     <input
                       type="number"
                       value={currentProduct.oldPrice ?? ''}
@@ -1520,7 +1520,7 @@ const Products = () => {
               )}
               {(appliedFilters.priceFrom !== '' || appliedFilters.priceTo !== '') && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#104c9a] text-xs font-bold border border-blue-100">
-                  ${appliedFilters.priceFrom || '0'} – ${appliedFilters.priceTo || '∞'}
+                  {appliedFilters.priceFrom || '0'} – {appliedFilters.priceTo || '∞'} ₴
                   <button
                     type="button"
                     onClick={() => setAppliedFilters((prev) => ({ ...prev, priceFrom: '', priceTo: '' }))}
@@ -1626,9 +1626,9 @@ const Products = () => {
                       <td className="py-4 px-4 font-bold text-gray-600 text-xs font-mono">{product.code}</td>
                       <td className="py-4 px-4 font-semibold text-gray-500 text-xs">{product.category}</td>
                       <td className="py-4 px-4 font-bold text-[#104c9a] text-xs">
-                        <span>${product.price}</span>
+                        <span>{product.price} ₴</span>
                         {Number(product.oldPrice) > Number(product.price) && (
-                          <span className="block text-[10px] text-gray-400 line-through">${product.oldPrice}</span>
+                          <span className="block text-[10px] text-gray-400 line-through">{product.oldPrice} ₴</span>
                         )}
                       </td>
                       <td className="py-4 px-4 font-bold text-gray-700 text-xs">{product.stock} шт</td>

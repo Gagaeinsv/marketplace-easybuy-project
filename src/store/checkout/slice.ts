@@ -92,21 +92,25 @@ const checkoutSlice = createSlice({
       state.paymentData = { ...state.paymentData, ...action.payload };
     },
     applyPromoCode: (state, action: PayloadAction<string>) => {
-      const code = action.payload.trim().toUpperCase();
-      state.discountData.promoCode = action.payload;
-      if (code === 'EASYBUY10' || code === 'SALE10' || code === 'PROMO10') {
-        state.discountData.discountPercent = 10;
-        state.discountData.isApplied = true;
-        state.discountData.error = '';
-      } else if (code === 'EASYBUY20' || code === 'SALE20') {
-        state.discountData.discountPercent = 20;
-        state.discountData.isApplied = true;
-        state.discountData.error = '';
-      } else {
-        state.discountData.discountPercent = 0;
-        state.discountData.isApplied = false;
-        state.discountData.error = 'Invalid promo code';
-      }
+      state.discountData.promoCode = action.payload.trim().toUpperCase();
+      state.discountData.discountPercent = 0;
+      state.discountData.isApplied = false;
+      state.discountData.error = 'Promo codes require server validation';
+    },
+    setPromoCodeResult: (
+      state,
+      action: PayloadAction<{
+        promoCode: string;
+        discountPercent: number;
+        isApplied: boolean;
+        error?: string;
+      }>
+    ) => {
+      const clampedPercent = Math.min(100, Math.max(0, Number(action.payload.discountPercent) || 0));
+      state.discountData.promoCode = action.payload.promoCode.trim().toUpperCase();
+      state.discountData.discountPercent = action.payload.isApplied ? clampedPercent : 0;
+      state.discountData.isApplied = Boolean(action.payload.isApplied && clampedPercent > 0);
+      state.discountData.error = action.payload.error || '';
     },
     removePromoCode: (state) => {
       state.discountData.promoCode = '';
@@ -140,6 +144,7 @@ export const {
   updateDeliveryData,
   updatePaymentData,
   applyPromoCode,
+  setPromoCodeResult,
   removePromoCode,
   completeOrder,
   resetCheckout,

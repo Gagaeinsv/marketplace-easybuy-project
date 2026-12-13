@@ -162,11 +162,11 @@ export default function ProductCard({ id, isOnSale, image, title, brand, price, 
         {/* Price */}
         <div className="mb-3 mt-auto flex items-baseline gap-x-2">
           <span className="font-bold text-gray-900 text-sm md:text-base whitespace-nowrap">
-            $ {price ? price.toFixed(0) : '30'}
+            {price ? price.toFixed(0) : '0'} ₴
           </span>
           {oldPrice && oldPrice > price && (
             <span className="line-through text-gray-400 text-xs whitespace-nowrap">
-              $ {oldPrice.toFixed(0)}
+              {oldPrice.toFixed(0)} ₴
             </span>
           )}
         </div>

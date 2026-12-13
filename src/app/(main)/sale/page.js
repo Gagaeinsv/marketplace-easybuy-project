@@ -15,8 +15,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-1',
     titleEn: "Women's belted midi trench coat, beige",
     titleUa: 'Жіночий міді-тренч із поясом, бежевий',
-    price: 120,
-    oldPrice: 175,
+    price: 3490,
+    oldPrice: 4890,
     brand: 'Zara',
     isOnSale: true,
     rating: 4.9,
@@ -31,8 +31,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-2',
     titleEn: "Men's classic wool blend overcoat, dark grey",
     titleUa: 'Чоловіче класичне пальто з вовни, темно-сіре',
-    price: 145,
-    oldPrice: 210,
+    price: 3890,
+    oldPrice: 4900,
     brand: 'Mango',
     isOnSale: true,
     rating: 4.8,
@@ -47,8 +47,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-3',
     titleEn: "Women's silk satin wrap blouse, ivory",
     titleUa: 'Жіноча шовкова блуза на запах, айворі',
-    price: 58,
-    oldPrice: 89,
+    price: 1650,
+    oldPrice: 2450,
     brand: 'H&M',
     isOnSale: true,
     rating: 4.7,
@@ -63,8 +63,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-4',
     titleEn: "Kids' lightweight quilted windbreaker, navy",
     titleUa: 'Дитяча легка стьобана вітровка, синя',
-    price: 42,
-    oldPrice: 65,
+    price: 1490,
+    oldPrice: 2190,
     brand: 'Adidas',
     isOnSale: true,
     rating: 4.9,
@@ -79,8 +79,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-5',
     titleEn: 'Puma RS-X cushioned running sneakers',
     titleUa: 'Кросівки Puma RS-X з амортизацією',
-    price: 84,
-    oldPrice: 120,
+    price: 2890,
+    oldPrice: 3990,
     brand: 'Puma',
     isOnSale: true,
     rating: 4.8,
@@ -95,13 +95,13 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-6',
     titleEn: "Women's two-piece summer beachwear set, emerald",
     titleUa: 'Жіночий літній пляжний комплект, смарагдовий',
-    price: 49,
-    oldPrice: 75,
+    price: 1390,
+    oldPrice: 1990,
     brand: 'Wild Fable',
     isOnSale: true,
     rating: 4.6,
     reviewsCount: 23,
-    image: '/img/bikini_revealing_1.png',
+    image: '/img/product/woman-rec.png',
     sizes: ['XS', 'S', 'M', 'L'],
     colorIds: ['green', 'black'],
     material: 'Синтетика (Polyester)',
@@ -111,8 +111,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-7',
     titleEn: 'Nike Dri-FIT training hoodie, charcoal',
     titleUa: 'Тренувальне худі Nike Dri-FIT, графітове',
-    price: 64,
-    oldPrice: 95,
+    price: 2290,
+    oldPrice: 3190,
     brand: 'Nike',
     isOnSale: true,
     rating: 4.9,
@@ -127,8 +127,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-8',
     titleEn: "Levi's 501 relaxed cotton tee pack, black",
     titleUa: "Набір бавовняних футболок Levi's 501, чорні",
-    price: 38,
-    oldPrice: 55,
+    price: 1190,
+    oldPrice: 1690,
     brand: "Levi's",
     isOnSale: true,
     rating: 4.9,
@@ -143,13 +143,13 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-9',
     titleEn: 'Resort halter swimwear set, coral red',
     titleUa: 'Купальний комплект Resort з завʼязками, червоний',
-    price: 44,
-    oldPrice: 68,
+    price: 1290,
+    oldPrice: 1890,
     brand: 'Wild Fable',
     isOnSale: true,
     rating: 4.8,
     reviewsCount: 29,
-    image: '/img/bikini_revealing_2.png',
+    image: '/img/product/woman2-rec.png',
     sizes: ['XS', 'S', 'M'],
     colorIds: ['red', 'beige'],
     material: 'Синтетика (Polyester)',
@@ -159,8 +159,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-10',
     titleEn: 'Mango tailored leather-trim blazer, black',
     titleUa: 'Приталений піджак Mango зі шкіряним оздобленням',
-    price: 112,
-    oldPrice: 160,
+    price: 3290,
+    oldPrice: 4490,
     brand: 'Mango',
     isOnSale: true,
     rating: 5.0,
@@ -175,8 +175,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-11',
     titleEn: 'Adidas Essentials fleece tracksuit, navy',
     titleUa: 'Флісовий спортивний костюм Adidas Essentials, синій',
-    price: 78,
-    oldPrice: 115,
+    price: 2690,
+    oldPrice: 3690,
     brand: 'Adidas',
     isOnSale: true,
     rating: 4.9,
@@ -191,8 +191,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-12',
     titleEn: 'Zara pleated satin evening dress, burgundy',
     titleUa: 'Плісирована сатинова вечірня сукня Zara, бордова',
-    price: 94,
-    oldPrice: 140,
+    price: 2990,
+    oldPrice: 4190,
     brand: 'Zara',
     isOnSale: true,
     rating: 4.8,
@@ -207,8 +207,8 @@ const EXTRA_SALE_PRODUCTS = [
     id: 'sale-13',
     titleEn: 'A New Day merino knit cardigan, cream',
     titleUa: 'Кардиган A New Day з мериносової вовни, кремовий',
-    price: 54,
-    oldPrice: 82,
+    price: 1790,
+    oldPrice: 2590,
     brand: 'A New Day',
     isOnSale: true,
     rating: 4.7,
@@ -263,7 +263,6 @@ export default function SalePage() {
 
   const allSaleProducts = useMemo(() => {
     const baseProducts = normalizeMockProducts(locale);
-    const existingIds = new Set(baseProducts.map((p) => p.id));
 
     const discountedApiProducts = (apiProducts || [])
       .filter(
@@ -271,7 +270,6 @@ export default function SalePage() {
           item.discountStatus === 'ACTIVE' ||
           (typeof item.discountValue === 'number' && item.discountValue > 0)
       )
-      .filter((item) => !existingIds.has(item.id))
       .map((item, index) => {
         const discount = item.discountValue || 15;
         return {
@@ -289,9 +287,14 @@ export default function SalePage() {
           material: 'Бавовна (Cotton)',
           section: index % 2 === 0 ? 'recommendations' : 'top',
         };
-      });
+      })
+      .filter((product) => product.oldPrice && product.oldPrice > product.price);
 
-    return [...discountedApiProducts, ...baseProducts].filter(
+    if (discountedApiProducts.length > 0) {
+      return discountedApiProducts;
+    }
+
+    return baseProducts.filter(
       (product) => product.oldPrice && product.oldPrice > product.price
     );
   }, [apiProducts, locale]);
@@ -360,8 +363,8 @@ export default function SalePage() {
       {/* Top Promotional Banner Strip */}
       <div className="w-full min-h-[60px] bg-[#e8edf1] text-[#104c9a] flex items-center justify-center px-4 py-3 font-dm text-[16px] md:text-[20px] font-medium text-center">
         {isUa
-          ? 'Знижки в категоріях діють до 01.01.2027'
-          : 'Discounts in categories are valid until 01.01.2027'}
+          ? 'Сезонні знижки від перевірених брендів — до -40%'
+          : 'Seasonal discounts from verified brands — up to 40% off'}
       </div>
 
       {/* Main Content Layout */}

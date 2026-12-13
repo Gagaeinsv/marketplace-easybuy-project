@@ -4,7 +4,7 @@ export const mockOrders = [
     date: 'February 20, 2023',
     deliveryDate: 'February 24, 2023',
     status: 'Completed',
-    total: 1.99,
+    total: 950,
     seller: 'Krasotka.Shop',
     items: [
       {
@@ -12,28 +12,28 @@ export const mockOrders = [
         name: "Pink women's socks",
         image: '/img/1.jpg', // Fallback to existing image
         qty: 1,
-        price: 1.99,
+        price: 150,
       },
       {
         id: 'p2',
         name: "Black suit",
         image: '/img/1.jpg',
         qty: 1,
-        price: 1.99,
+        price: 500,
       },
       {
         id: 'p3',
         name: "Pink women's socks",
         image: '/img/1.jpg',
         qty: 1,
-        price: 1.99,
+        price: 150,
       },
       {
         id: 'p4',
         name: "Black suit",
         image: '/img/1.jpg',
         qty: 1,
-        price: 1.99,
+        price: 150,
       }
     ],
   },
@@ -42,7 +42,7 @@ export const mockOrders = [
     date: 'February 20, 2023',
     deliveryDate: 'February 24, 2023',
     status: 'In processing',
-    total: 1.99,
+    total: 150,
     seller: 'Easybuy.Shop',
     items: [
       {
@@ -50,7 +50,7 @@ export const mockOrders = [
         name: "Pink women's socks",
         image: '/img/1.jpg',
         qty: 1,
-        price: 1.99,
+        price: 150,
       }
     ],
   },
@@ -59,7 +59,7 @@ export const mockOrders = [
     date: 'February 20, 2023',
     deliveryDate: 'February 24, 2023',
     status: 'In processing',
-    total: 1.99,
+    total: 150,
     seller: 'Krasotka.Shop',
     items: [
       {
@@ -67,7 +67,7 @@ export const mockOrders = [
         name: "Pink women's socks",
         image: '/img/1.jpg',
         qty: 1,
-        price: 1.99,
+        price: 150,
       }
     ],
   },
@@ -76,7 +76,7 @@ export const mockOrders = [
     date: 'February 20, 2023',
     deliveryDate: 'February 24, 2023',
     status: 'In processing',
-    total: 1.99,
+    total: 150,
     seller: 'Krasotka.Shop',
     items: [
       {
@@ -84,7 +84,7 @@ export const mockOrders = [
         name: "Pink women's socks",
         image: '/img/card-img.png',
         qty: 1,
-        price: 1.99,
+        price: 150,
       }
     ],
   }

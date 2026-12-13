@@ -1,6 +1,6 @@
-  /**
-   * @type {import('next').NextConfig}
-   */
+/**
+ * @type {import('next').NextConfig}
+ */
 const nextConfig = {
   images: {
     dangerouslyAllowSVG: true,
@@ -9,11 +9,24 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'placehold.co',
+      },
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
       },
       {
         protocol: 'http',
-        hostname: '**',
+        hostname: '89.168.115.138',
+        port: '8080',
       },
     ],
   },
@@ -30,6 +43,31 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['react-hot-toast', 'swiper', 'formik', 'yup', 'react-bootstrap'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ];
   },
   async rewrites() {
     return [

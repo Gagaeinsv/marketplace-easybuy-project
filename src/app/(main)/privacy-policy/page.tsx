@@ -127,14 +127,14 @@ const content = {
       },
       {
         id: 'contacts',
-        title: '11. Contact Information',
+        title: '11. Contact Information (Public Beta Status)',
         paragraphs: [
-          'If you have any questions about this Privacy Policy, wish to exercise your data protection rights, or need assistance from our Data Protection Officer, please contact us:',
+          'EasyBuy currently operates in a non-commercial Public Beta testing mode without an active legal entity postal address or telephone hotline yet.',
+          'All privacy, data deletion, and user support inquiries are currently accepted through the platform’s internal Help / Support section. Official legal entity and public contact details will be published here prior to commercial launch.',
         ],
         bullets: [
-          'Email: support@easybuy.ua / privacy@easybuy.ua',
-          'Customer Support Line: +380 (800) 300-450 (Mon–Sun, 09:00–20:00)',
-          'Postal Address: 15 Khreshchatyk St., Kyiv, 01001, Ukraine',
+          'Support & Privacy Requests: via the internal Help / Support section in your profile (/profile?section=help)',
+          'Operating Mode: Non-commercial Public Beta (0% platform commission)',
         ],
       },
       {
@@ -265,14 +265,14 @@ const content = {
       },
       {
         id: 'contacts',
-        title: '11. Контактна інформація',
+        title: '11. Контактна інформація (Статус Public Beta)',
         paragraphs: [
-          'Якщо у вас є запитання щодо цієї Політики конфіденційності або ви хочете реалізувати свої права щодо захисту даних, зверніться до нас:',
+          'Наразі платформа EasyBuy працює в некомерційному тестовому режимі Public Beta та ще не має активної юридичної адреси чи телефонної гарячої лінії.',
+          'Усі звернення щодо конфіденційності, видалення персональних даних і підтримки приймаються через внутрішній розділ «Підтримка та FAQ» на платформі. Офіційні юридичні реквізити та публічні контакти будуть опубліковані до комерційного запуску.',
         ],
         bullets: [
-          'Електронна пошта: support@easybuy.ua / privacy@easybuy.ua',
-          'Гаряча лінія підтримки: +380 (800) 300-450 (Пн–Нд, 09:00–20:00)',
-          'Поштова адреса: вул. Хрещатик, 15, м. Київ, 01001, Україна',
+          'Звернення з питань підтримки та приватності: через внутрішній розділ «Підтримка та FAQ» (/profile?section=help)',
+          'Режим роботи: некомерційна Public Beta (0% комісії платформи)',
         ],
       },
       {

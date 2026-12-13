@@ -76,8 +76,17 @@ export default function SellerSignUpForm() {
           lang: locale,
           source: 'seller_signup_form',
         });
-        if (typeof window !== 'undefined' && values.email) {
-          sessionStorage.setItem('registeredEmail', values.email);
+        if (typeof window !== 'undefined') {
+          if (values.email) {
+            sessionStorage.setItem('registeredEmail', values.email);
+          }
+          sessionStorage.setItem(
+            'pendingSellerProfile',
+            JSON.stringify({
+              storeName: values.storeName.trim(),
+              phone: values.number.trim(),
+            })
+          );
         }
         toast.success(
           isUa

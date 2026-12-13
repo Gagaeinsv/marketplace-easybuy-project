@@ -12,7 +12,6 @@ import PaymentIcon from '@/components/icons/mobile/PaymentIcon.jsx';
 import EditIcon from '@/components/icons/mobile/EditIcon.jsx';
 import RightArrIcon from '@/components/icons/mobile/RightArrIcon.jsx';
 import { logOut } from '@/store/auth/operations';
-import PrivateRoute from '@/features/auth/private-route/PrivateRoute';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectUserProfile } from '@/store/user/selectors';
 import { useLanguage } from '@/context/LanguageContext';
@@ -20,11 +19,17 @@ import { useLanguage } from '@/context/LanguageContext';
 import { SupportIcon } from '@/components/icons/mobile/MenuIcons.jsx';
 
 const Menu = ({ setActiveSection, activeSection }) => {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const dispatch = useAppDispatch();
   const profile = useAppSelector(selectUserProfile);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
+  const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const isAuthenticated = isLoggedIn || Boolean(accessToken);
 
-  const displayName = profile?.name || profile?.email || 'User';
+  const displayName =
+    profile?.name ||
+    profile?.email ||
+    (locale === 'ua' ? 'Гість' : 'Guest');
 
   const sections = {
     personalData: { label: t('personalData') || 'Personal Data', icon: <ProfileIcon /> },
@@ -43,7 +48,7 @@ const Menu = ({ setActiveSection, activeSection }) => {
   };
 
   return (
-    <PrivateRoute>
+    <>
       <div className="flex items-center gap-4 px-6 mb-6">
         <div className="w-12 h-12 relative rounded-full overflow-hidden flex-shrink-0 bg-blue-100 flex items-center justify-center text-[#104c9a] font-bold text-xl border border-blue-200">
           {profile?.avatarUrl ? (
@@ -76,14 +81,16 @@ const Menu = ({ setActiveSection, activeSection }) => {
           />
         ))}
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center justify-between w-full p-3 mt-4 text-red-600 hover:bg-red-50 rounded-xl transition-colors font-medium text-sm"
-        >
-          <span>{t('logOut') || 'Log Out'}</span>
-        </button>
+        {isAuthenticated && (
+          <button
+            onClick={handleLogout}
+            className="flex items-center justify-between w-full p-3 mt-4 text-red-600 hover:bg-red-50 rounded-xl transition-colors font-medium text-sm cursor-pointer"
+          >
+            <span>{t('logOut') || 'Log Out'}</span>
+          </button>
+        )}
       </nav>
-    </PrivateRoute>
+    </>
   );
 };
 

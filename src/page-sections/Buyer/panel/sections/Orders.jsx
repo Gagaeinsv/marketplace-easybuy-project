@@ -174,14 +174,14 @@ const Orders = () => {
               </div>
               <div className="flex gap-2 items-center">
                 <span className="text-gray-500 font-medium">{t('totalLabel') || 'Total'}:</span>
-                <span className="font-bold text-blue-900">US ${(item.price * item.qty).toFixed(2)}</span>
+                <span className="font-bold text-blue-900">{(item.price * item.qty).toFixed(0)} ₴</span>
               </div>
             </div>
           ))}
 
           <div className="flex justify-between items-center py-4 border-b border-gray-100">
             <span className="text-gray-600 font-bold">{t('orderTotal') || 'Order Total'}:</span>
-            <span className="font-bold text-blue-900 text-lg">US ${order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)}</span>
+            <span className="font-bold text-blue-900 text-lg">{order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(0)} ₴</span>
           </div>
 
           <div className="flex flex-col gap-3 py-2 text-sm">
@@ -308,7 +308,7 @@ const Orders = () => {
                   <span className="text-gray-400 text-[12px]">{formatDate(order.date)}</span>
                 </div>
                 <div className="flex justify-between items-center mt-1">
-                  <span className="text-gray-600 text-xs font-medium">{t('totalLabel') || 'Total'}: <span className="font-bold text-blue-900">US ${order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)}</span></span>
+                  <span className="text-gray-600 text-xs font-medium">{t('totalLabel') || 'Total'}: <span className="font-bold text-blue-900">{order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(0)} ₴</span></span>
                 </div>
               </div>
             </div>
@@ -346,7 +346,7 @@ const Orders = () => {
                     <div className="w-[140px] text-sm text-gray-500">{t('orderId') || 'Order ID'}: {order.id}</div>
                     <div className="w-[160px] text-sm text-gray-500">{formatDate(order.date)}</div>
                     <div className="w-[140px] text-sm text-gray-500 flex items-center justify-between">
-                      <span>{t('totalLabel') || 'Total'}: <span className="text-gray-800 font-semibold">US ${order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)}</span></span>
+                      <span>{t('totalLabel') || 'Total'}: <span className="text-gray-800 font-semibold">{order.items.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(0)} ₴</span></span>
                     </div>
                     
                     <button 
@@ -370,7 +370,7 @@ const Orders = () => {
                             </div>
                             <span className="text-sm text-gray-600 w-[140px] line-clamp-3 leading-tight">{item.name}</span>
                             <span className="text-sm text-gray-400 w-[30px] flex-shrink-0">x{item.qty}</span>
-                            <span className="text-sm font-semibold text-gray-800">US ${item.price}</span>
+                            <span className="text-sm font-semibold text-gray-800">{item.price} ₴</span>
                           </div>
                         ))}
                       </div>
@@ -477,7 +477,7 @@ const Orders = () => {
                   </div>
                   <div className="flex items-center gap-4 text-gray-500 w-full md:w-auto justify-between md:justify-start px-2">
                     <span className="border-l border-gray-200 pl-4">{t('orderId') || 'Order ID'}: {refundOrder.id}</span>
-                    <span className="border-l border-gray-200 pl-4">{t('totalLabel') || 'Total'}: US ${(refundOrder.items.reduce((sum, item) => sum + item.price * item.qty, 0)).toFixed(2)}</span>
+                    <span className="border-l border-gray-200 pl-4">{t('totalLabel') || 'Total'}: {(refundOrder.items.reduce((sum, item) => sum + item.price * item.qty, 0)).toFixed(0)} ₴</span>
                   </div>
                 </div>
 

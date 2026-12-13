@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAppSelector } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectUserProfile } from '@/store/user/selectors';
+import { logOut } from '@/store/auth/operations';
 
 import {
   CatalogIcon,
@@ -18,10 +21,13 @@ import MessageIcon from '@/components/icons/mobile/MessageIcon.jsx';
 import EditIcon from '@/components/icons/mobile/EditIcon.jsx';
 
 const SellerMenu = ({ setActiveSection, activeSection }) => {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const isUa = locale === 'ua';
+  const dispatch = useAppDispatch();
+  const router = useRouter();
   const profile = useAppSelector(selectUserProfile);
 
-  const storeName = profile?.name || 'Nike';
+  const storeName = profile?.name || (isUa ? 'Мій магазин' : 'My Store');
 
   const menuItems = {
     home: { label: t('sellerHome') || 'Home panel', icon: <CatalogIcon className="w-5 h-5" /> },
@@ -36,16 +42,21 @@ const SellerMenu = ({ setActiveSection, activeSection }) => {
     support: { label: t('sellerSupport') || 'Technical support', icon: <SupportIcon className="w-5 h-5" /> },
   };
 
+  const handleLogout = async () => {
+    await dispatch(logOut());
+    router.push('/');
+  };
+
   return (
     <div className="bg-[#104c9a] text-white flex flex-col h-full py-6">
       {/* Brand/Logo Area */}
       <div className="flex flex-col items-center mb-8 px-6">
-        <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center shadow-lg border-2 border-white/20">
-          <svg viewBox="0 0 24 24" fill="black" className="w-12 h-12">
-            <path d="M21 6.5c-1.2 1.5-4.4 4.5-9 7.8-2.6 1.9-5.2 3-7.5 3-.9 0-1.5-.3-1.8-.9-.3-.5-.3-1.2.2-2.1.8-1.5 2.6-3.8 5.4-6.8 1-.9 2-.6 2 .3 0 .7-.3 1.8-.7 3.2-.5 1.5-.6 2.3-.4 2.5.2.2.6 0 1.3-.6 2.2-1.7 5.4-4.8 9.6-9.2.4-.4.8-.4 1-.1.2.3.1.9-.1 1.1z"/>
-          </svg>
+        <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center shadow-lg border-2 border-white/20 text-[#104c9a] font-extrabold text-3xl font-dm">
+          E
         </div>
-        <h2 className="text-white font-extrabold text-lg mt-3 uppercase tracking-wider">{storeName}</h2>
+        <h2 className="text-white font-extrabold text-lg mt-3 uppercase tracking-wider text-center truncate max-w-full">
+          {storeName}
+        </h2>
       </div>
 
       {/* Navigation list */}
@@ -56,7 +67,7 @@ const SellerMenu = ({ setActiveSection, activeSection }) => {
             <button
               key={key}
               onClick={() => setActiveSection(key)}
-              className={`relative flex items-center gap-3 w-full px-6 py-3.5 text-left text-sm font-medium transition-all duration-150 ${
+              className={`relative flex items-center gap-3 w-full px-6 py-3.5 text-left text-sm font-medium transition-all duration-150 cursor-pointer ${
                 isActive
                   ? 'text-white font-bold bg-[#0d3d7b]'
                   : 'text-white/80 hover:bg-white/5 hover:text-white'
@@ -66,7 +77,7 @@ const SellerMenu = ({ setActiveSection, activeSection }) => {
                 {item.icon}
               </span>
               <span className="truncate">{item.label}</span>
-              
+
               {/* Active Tab Vertical Indicator on the Right edge */}
               {isActive && (
                 <div className="absolute right-0 top-0 bottom-0 w-1 bg-white" />
@@ -75,6 +86,23 @@ const SellerMenu = ({ setActiveSection, activeSection }) => {
           );
         })}
       </nav>
+
+      {/* Footer Controls */}
+      <div className="mt-6 pt-4 border-t border-white/15 px-4 flex flex-col gap-2">
+        <Link
+          href="/"
+          className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors"
+        >
+          <span>← {isUa ? 'На головну сайту' : 'Back to Storefront'}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-red-500/90 hover:bg-red-600 text-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          <span>{t('logOut') || (isUa ? 'Вийти' : 'Log Out')}</span>
+        </button>
+      </div>
     </div>
   );
 };

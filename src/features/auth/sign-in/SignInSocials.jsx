@@ -10,6 +10,10 @@ export default function SignInSocials() {
   const { locale } = useLanguage();
   const isUa = locale === 'ua';
 
+  if (process.env.NEXT_PUBLIC_SOCIAL_AUTH_ENABLED !== 'true') {
+    return null;
+  }
+
   const providers = [
     { name: 'Google', icon: GoogleAuthIcon },
     { name: 'Facebook', icon: FacebookAuthIcon },

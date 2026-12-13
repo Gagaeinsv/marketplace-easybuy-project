@@ -1,21 +1,25 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   selectCartItems,
-  selectCartTotalPrice,
   updateQuantity,
   removeFromCart,
   clearCart,
 } from '@/store/cart/slice';
+import { addToCartApi, removeFromCartApi } from '@/store/cart/operations';
 import { openCheckout } from '@/store/checkout/slice';
 import { toggleFavorite, selectFavoriteIds } from '@/store/favorites/slice';
+import { addFavoriteApi, removeFavoriteApi } from '@/store/favorites/operations';
 import { toggleCompare, selectCompareIds } from '@/store/compare/slice';
 import toast from 'react-hot-toast';
+
+const getItemKey = (item: { id: string; size?: string; color?: string }) =>
+  `${item.id}-${item.size || ''}-${item.color || ''}`;
 
 export default function CartPage() {
   const { locale, t } = useLanguage();
@@ -23,20 +27,43 @@ export default function CartPage() {
   const dispatch = useAppDispatch();
 
   const items = useAppSelector(selectCartItems);
-  const totalPrice = useAppSelector(selectCartTotalPrice);
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const compareIds = useAppSelector(selectCompareIds);
 
   const [selectedKeys, setSelectedKeys] = useState<string[]>(() =>
-    items.map((i) => `${i.id}-${i.size || ''}-${i.color || ''}`)
+    items.map(getItemKey)
   );
+  const seenKeysRef = useRef<Set<string>>(new Set(items.map(getItemKey)));
 
-  const getItemKey = (item: { id: string; size?: string; color?: string }) =>
-    `${item.id}-${item.size || ''}-${item.color || ''}`;
+  useEffect(() => {
+    const currentKeys = items.map(getItemKey);
+    const currentSet = new Set(currentKeys);
+    setSelectedKeys((prev) => {
+      const kept = prev.filter((k) => currentSet.has(k));
+      const newlyAdded = currentKeys.filter((k) => !seenKeysRef.current.has(k));
+      return [...kept, ...newlyAdded];
+    });
+    seenKeysRef.current = currentSet;
+  }, [items]);
 
-  const allKeys = items.map(getItemKey);
+  const allKeys = useMemo(() => items.map(getItemKey), [items]);
   const isAllSelected =
     allKeys.length > 0 && allKeys.every((k) => selectedKeys.includes(k));
+
+  const selectedItems = useMemo(
+    () => items.filter((item) => selectedKeys.includes(getItemKey(item))),
+    [items, selectedKeys]
+  );
+
+  const selectedTotalPrice = useMemo(
+    () =>
+      selectedItems.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+      ),
+    [selectedItems]
+  );
 
   const handleToggleAll = () => {
     if (isAllSelected) {
@@ -50,6 +77,29 @@ export default function CartPage() {
     setSelectedKeys((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
+  };
+
+  const handleClearCart = () => {
+    const apiIds = items
+      .map((i) => i.cartItemId)
+      .filter((id): id is string => Boolean(id));
+    dispatch(clearCart());
+    if (isLoggedIn && apiIds.length > 0) {
+      dispatch(removeFromCartApi(apiIds));
+    }
+    toast.success(isUa ? 'Кошик очищено' : 'Cart cleared');
+  };
+
+  const handleToggleFavorite = (itemId: string) => {
+    const isFav = favoriteIds.includes(itemId);
+    dispatch(toggleFavorite(itemId));
+    if (isLoggedIn) {
+      if (isFav) {
+        dispatch(removeFavoriteApi(itemId));
+      } else {
+        dispatch(addFavoriteApi(itemId));
+      }
+    }
   };
 
   return (
@@ -90,10 +140,7 @@ export default function CartPage() {
               </label>
               <button
                 type="button"
-                onClick={() => {
-                  dispatch(clearCart());
-                  toast.success(isUa ? 'Кошик очищено' : 'Cart cleared');
-                }}
+                onClick={handleClearCart}
                 className="text-sm font-medium text-red-500 hover:text-red-600 underline cursor-pointer"
               >
                 {t('deleteAll') || (isUa ? 'Очистити кошик' : 'Clear all')}
@@ -164,7 +211,7 @@ export default function CartPage() {
                         className="relative w-20 h-24 sm:w-24 sm:h-28 rounded-xl overflow-hidden bg-gray-50 border border-gray-100 shrink-0"
                       >
                         <Image
-                          src={item.image || '/images/placeholder.png'}
+                          src={item.image || '/img/1.jpg'}
                           alt={item.name}
                           fill
                           className="object-cover"
@@ -194,7 +241,7 @@ export default function CartPage() {
                         <div className="flex items-center gap-3 mt-2">
                           <button
                             type="button"
-                            onClick={() => dispatch(toggleFavorite(String(item.id)))}
+                            onClick={() => handleToggleFavorite(String(item.id))}
                             className={`text-xs flex items-center gap-1 cursor-pointer transition-colors ${
                               isFav
                                 ? 'text-[#ff7400] font-semibold'
@@ -234,7 +281,7 @@ export default function CartPage() {
                     {/* Price + Quantity + Delete */}
                     <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                       <span className="text-lg font-bold text-[#104c9a]">
-                        ₴{(item.price * item.quantity).toFixed(0)}
+                        {(item.price * item.quantity).toFixed(0)} ₴
                       </span>
 
                       <div className="flex items-center gap-3">
@@ -262,7 +309,7 @@ export default function CartPage() {
                           <button
                             type="button"
                             className="px-3 hover:bg-gray-100 text-gray-700 cursor-pointer"
-                            onClick={() =>
+                            onClick={() => {
                               dispatch(
                                 updateQuantity({
                                   id: item.id,
@@ -270,8 +317,16 @@ export default function CartPage() {
                                   color: item.color,
                                   quantity: item.quantity + 1,
                                 })
-                              )
-                            }
+                              );
+                              if (isLoggedIn) {
+                                dispatch(
+                                  addToCartApi({
+                                    productId: String(item.id),
+                                    quantity: 1,
+                                  })
+                                );
+                              }
+                            }}
                           >
                             +
                           </button>
@@ -279,15 +334,18 @@ export default function CartPage() {
 
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
                             dispatch(
                               removeFromCart({
                                 id: item.id,
                                 size: item.size,
                                 color: item.color,
                               })
-                            )
-                          }
+                            );
+                            if (isLoggedIn && item.cartItemId) {
+                              dispatch(removeFromCartApi([item.cartItemId]));
+                            }
+                          }}
                           aria-label="Remove item"
                           className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
                         >
@@ -317,22 +375,25 @@ export default function CartPage() {
               <div className="space-y-2.5 text-sm text-gray-600 pb-4 border-b border-gray-100">
                 <div className="flex justify-between">
                   <span>{t('subtotal') || (isUa ? 'Вартість товарів' : 'Subtotal')}</span>
-                  <span className="font-medium text-gray-900">₴{totalPrice.toFixed(0)}</span>
+                  <span className="font-medium text-gray-900">
+                    {selectedTotalPrice.toFixed(0)} ₴
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>{t('discount') || (isUa ? 'Знижка' : 'Discount')}</span>
-                  <span className="font-medium text-green-600">₴0</span>
+                  <span className="font-medium text-green-600">0 ₴</span>
                 </div>
               </div>
               <div className="flex justify-between items-center py-4 text-lg font-bold text-[#104c9a]">
                 <span>{t('total') || (isUa ? 'Разом до сплати' : 'Total')}</span>
-                <span>₴{totalPrice.toFixed(0)}</span>
+                <span>{selectedTotalPrice.toFixed(0)} ₴</span>
               </div>
 
               <button
                 type="button"
+                disabled={selectedItems.length === 0}
                 onClick={() => dispatch(openCheckout())}
-                className="w-full py-3.5 px-6 rounded-xl bg-[#ff7400] hover:bg-[#e66800] text-white font-bold text-sm transition-colors cursor-pointer shadow-sm"
+                className="w-full py-3.5 px-6 rounded-xl bg-[#ff7400] hover:bg-[#e66800] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors cursor-pointer shadow-sm"
               >
                 {t('placeOrder') || (isUa ? 'Оформити замовлення' : 'Place Order')}
               </button>

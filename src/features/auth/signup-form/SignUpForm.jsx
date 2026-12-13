@@ -143,8 +143,8 @@ const SignUpForm = ({ role = 'CUSTOMER', onToggleMode }) => {
                 icon={showPassword ? <HideIcon /> : <ShowIcon />}
                 supportingText={
                   isUa
-                    ? 'Пароль має містити щонайменше 8 символів, великі та малі літери.'
-                    : 'The password must contain at least 8 characters, uppercase and lowercase letters.'
+                    ? 'Пароль має містити від 6 до 50 символів (літери та цифри).'
+                    : 'Password must be 6–50 characters (letters and numbers).'
                 }
               />
 
